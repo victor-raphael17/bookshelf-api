@@ -13,7 +13,7 @@ class Book extends Model
         'author',
         'pages',
         'status',
-        'rating'
+        'rating',
     ];
 
     public function genre(): BelongsTo

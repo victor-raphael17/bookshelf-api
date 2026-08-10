@@ -3,27 +3,32 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Genre;
+use App\Http\Requests\StoreGenreRequest;
+use App\Http\Requests\UpdateGenreRequest;
+use App\Services\GenreService;
 
 class GenreController extends Controller
 {
+    public function __construct(
+        private GenreService $genreService
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        return response()->json(Genre::all());
+        return GenreResource::collection($this->genreService->listAll());
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreGenreRequest $request)
     {
-        $genre = Genre::create($request->all());
+        $genre = $this->genreService->create($request->validated());
 
-        return response()->json($genre, 201);
+        return new GenreResource($genre);
     }
 
     /**
@@ -31,18 +36,17 @@ class GenreController extends Controller
      */
     public function show(string $id)
     {
-        return response()->json(Genre::findOrFail($id));
+        return new GenreResource($this->genreService->findById($id));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateGenreRequest $request, string $id)
     {
-        $genre = Genre::findOrFail($id);
-        $genre->update($request->all());
+        $genre = $this->genreService->update($id, $request->validated());
 
-        return response()->json($genre);
+        return new GenreResource($genre);
     }
 
     /**
@@ -50,7 +54,7 @@ class GenreController extends Controller
      */
     public function destroy(string $id)
     {
-        $genre = Genre::findOrFail($id)->delete();
+        $this->genreService->delete($id);
 
         return response()->noContent();
     }

@@ -3,47 +3,45 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
+use App\Http\Resources\BookResource;
+use App\Services\BookService;
 
 class BookController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function __construct(
+        private BookService $bookService
+    ) {}
+
     public function index()
     {
-        //
+        return BookResource::collection($this->bookService->listAll());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreBookRequest $request)
     {
-        //
+        $book = $this->bookService->create($request->validated());
+
+        return new BookResource($book);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(int $id)
     {
-        //
+        return new BookResource($this->bookService->findById($id));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(UpdateBookRequest $request, int $id)
     {
-        //
+        $book = $this->bookService->update($id, $request->validated());
+
+        return new BookResource($book);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(int $id)
     {
-        //
+        $this->bookService->delete($id);
+
+        return response()->noContent();
     }
 }
