@@ -26,9 +26,9 @@ class UpdateBookRequest extends FormRequest
             'genre_id' => ['sometimes', 'required', 'integer', 'exists:genres,id'],
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'author' => ['sometimes', 'required', 'string', 'max:255'],
-            'pages' => ['nullable', 'integer', 'min:1'],
-            'status' => ['sometimes', 'in:to_read,reading,finished'],
-            'rating' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'pages' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:2147483647'],
+            'status' => ['sometimes', 'required', 'string', 'in:to_read,reading,finished'],
+            'rating' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:5'],
         ];
     }
 }

@@ -13,7 +13,6 @@ class BookSeeder extends Seeder
      */
     public function run(): void
     {
-        $now = now();
         $genreIds = Genre::pluck('id', 'name');
 
         $books = [
@@ -39,15 +38,14 @@ class BookSeeder extends Seeder
         ];
 
         foreach ($books as $book) {
-            Book::create([
-                'genre_id' => $genreIds[$book['genre']],
+            Book::updateOrCreate([
                 'title' => $book['title'],
                 'author' => $book['author'],
+            ], [
+                'genre_id' => $genreIds[$book['genre']],
                 'pages' => $book['pages'],
                 'status' => $book['status'],
                 'rating' => $book['rating'],
-                'created_at' => $now,
-                'updated_at' => $now,
             ]);
         }
     }

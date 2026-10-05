@@ -240,7 +240,7 @@ main:focus { outline: none; }
 }
 .toc a:hover { background: var(--bg-hover); color: var(--ink); }
 .toc a.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; }
-main { padding: 44px 52px 110px; max-width: 900px; }
+main { min-width: 0; padding: 44px 52px 110px; max-width: 900px; }
 header.hero { margin-bottom: 8px; }
 .hero-kicker {
   color: var(--accent-dark); font-weight: 700; font-size: .8rem;
@@ -276,7 +276,7 @@ h2 code, h3 code { font-size: .8em; }
 .code figcaption {
   font-family: var(--mono); font-size: .74rem; padding: 7px 14px;
   background: #17191e; color: #9da5b4;
-  display: flex; align-items: center; gap: 9px;
+  display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere;
 }
 .code figcaption::before { content: ""; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
 .code--term figcaption::before { background: #3fb950; }
@@ -360,6 +360,9 @@ a:focus-visible,
 .toc a:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px;
 }
+details { margin: 1em 0; }
+summary { cursor: pointer; color: var(--accent-dark); font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .table-wrap { overflow-x: auto; margin: 1.25em 0; }
 table { border-collapse: collapse; width: 100%; font-size: .89rem; }
 th, td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
@@ -390,7 +393,7 @@ footer.end {
   color: var(--ink-soft); font-size: .85rem;
 }
 @media (max-width: 940px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: static; height: auto; overflow: visible; display: block;
     border-right: none; border-bottom: 1px solid var(--line);
@@ -525,16 +528,18 @@ footer.end {
     <li><span class="dot dot--ctx"></span> <strong>Sem destaque</strong> — linha que já estava no arquivo: mantenha como está.</li>
   </ul>
 
+  <p>Os blocos finais completos reproduzem os arquivos do repositório, inclusive imports, tipos e comentários. As versões intermediárias dos Passos 5, 7 e 8 mostram a evolução até essa versão; ao avançar, substitua-as pelo bloco final indicado.</p>
+
   <p>Uma escolha deliberada: os <strong>comentários dentro dos blocos de código</strong> estão em inglês. É a convenção dominante na indústria — e vale a pena se acostumar com ela desde o primeiro dia.</p>
 
   <div class="callout callout--concept">
     <p class="callout-label">Conceito</p>
-    <p><strong>O que é uma API REST?</strong> Uma API (Application Programming Interface) é uma aplicação sem telas: em vez de páginas HTML, ela recebe requisições HTTP e devolve dados — quase sempre em JSON. O estilo REST organiza essa conversa em torno de <em>recursos</em> (aqui, <code>genres</code> e <code>books</code>) manipulados pelos verbos HTTP: <strong>GET</strong> lê, <strong>POST</strong> cria, <strong>PUT</strong> atualiza e <strong>DELETE</strong> exclui.</p>
+    <p><strong>O que é uma API REST?</strong> Uma API (Application Programming Interface) é uma interface pela qual programas trocam dados. No nosso projeto, ela recebe requisições HTTP e devolve JSON. O estilo REST organiza essa conversa em torno de <em>recursos</em> (aqui, <code>genres</code> e <code>books</code>) manipulados pelos verbos HTTP: <strong>GET</strong> lê, <strong>POST</strong> cria, <strong>PUT</strong> atualiza e <strong>DELETE</strong> exclui.</p>
   </div>
 
   <div class="callout callout--warn">
     <p class="callout-label">Atenção</p>
-    <p>Nesta etapa do curso a API é <strong>totalmente pública</strong>: não usaremos middleware nem autenticação. Proteger as rotas é assunto para o projeto final. Um passo de cada vez.</p>
+    <p>Nesta etapa do curso a API é <strong>totalmente pública</strong>: não adicionaremos middleware de autenticação. Proteger as rotas é assunto para o projeto final. Os middlewares padrão do framework continuam ativos.</p>
   </div>
 </section>
 
@@ -545,14 +550,16 @@ footer.end {
   <p><strong>Laravel</strong> é um framework PHP: um conjunto de peças prontas e bem testadas — roteamento, acesso a banco de dados, validação, linha de comando — sobre o qual você constrói a sua aplicação. Em vez de reinventar essas peças, você escreve apenas o que é específico do seu projeto.</p>
   <p><strong>Composer</strong> é o gerenciador de dependências do PHP (o equivalente ao <code>npm</code> do JavaScript ou ao <code>pip</code> do Python). É ele quem baixa o Laravel e todas as bibliotecas de que o projeto precisa.</p>
   <p>O Laravel também traz o <strong>Artisan</strong>, uma ferramenta de linha de comando (<code>php artisan ...</code>) que vamos usar o tempo todo: para subir o servidor, criar arquivos, rodar migrations e muito mais.</p>
-  <p>Requisitos desta seção: o Laravel 12 exige <strong>PHP entre 8.2 e 8.4</strong> — neste curso usamos o <strong>PHP 8.4</strong> — e um banco de dados (usaremos <strong>MySQL</strong>, que vai subir <strong>via Docker no Passo 2</strong>; nada de instalar MySQL na máquina).</p>
+  <p>Requisitos desta seção: o Laravel 12 exige <strong>PHP 8.2 ou superior</strong> — neste curso usamos o <strong>PHP 8.4</strong> — e um banco de dados (usaremos <strong>MySQL</strong>, que vai subir <strong>via Docker no Passo 2</strong>; nada de instalar MySQL na máquina).</p>
 
   <h3>Mão na massa: instalando o PHP 8.4 (Ubuntu)</h3>
   <p>O PPA do Ondřej Šurý é o repositório de referência do PHP para Debian/Ubuntu. Instale o PHP 8.4 com as extensões que o Laravel e o MySQL precisam:</p>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
-    <pre><code>sudo add-apt-repository ppa:ondrej/php
+    <pre><code>sudo apt update
+sudo apt install software-properties-common
+sudo add-apt-repository ppa:ondrej/php
 sudo apt update
 sudo apt install php8.4 php8.4-mysql php8.4-xml php8.4-curl \
   php8.4-zip php8.4-bcmath php8.4-mbstring php8.4-sqlite3
@@ -579,8 +586,8 @@ sudo mv composer.phar /usr/local/bin/composer
 composer --version</code></pre>
   </figure>
 
-  <h3>Mão na massa: instalando o instalador do Laravel</h3>
-  <p>O jeito oficial de criar projetos Laravel é com o <strong>instalador global</strong>, o pacote <code>laravel/installer</code>. Instale-o uma única vez com o Composer e ganhe o comando <code>laravel</code> no terminal:</p>
+  <h3>Opcional: o instalador global do Laravel</h3>
+  <p>Uma opção para criar projetos Laravel é o <strong>instalador global</strong>, o pacote <code>laravel/installer</code>. Ele fornece o comando <code>laravel</code>. Você pode pular esta seção: abaixo usaremos o Composer para fixar a versão 12:</p>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
@@ -597,32 +604,98 @@ laravel --version</code></pre>
   <p>O ajuste do <code>PATH</code> é necessário porque o Composer instala os binários globais em <code>~/.config/composer/vendor/bin</code>, pasta que o shell não conhece por padrão. Se você usa zsh, troque <code>~/.bashrc</code> por <code>~/.zshrc</code>.</p>
 
   <h3>Mão na massa: criando o projeto BookShelf</h3>
-  <p>Agora nasce o nosso projeto. O <code>laravel new</code> baixa o esqueleto do Laravel 12, instala todas as dependências e deixa tudo pronto na pasta <code>bookshelf-api/</code> — os arquivos de infraestrutura do Passo 2 (Dockerfiles, <code>compose.yaml</code>) vão morar nessa mesma raiz, ao lado do código:</p>
+  <p>Agora nasce o nosso projeto. O <code>composer create-project</code> com <code>"12.*"</code> fixa o esqueleto na versão 12, instala as dependências e cria a pasta <code>bookshelf-api/</code>. Os arquivos de infraestrutura do Passo 2 ficarão nessa mesma raiz:</p>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
-    <pre><code>laravel new bookshelf-api --using=laravel/laravel:^12.0
+    <pre><code>composer create-project laravel/laravel bookshelf-api "12.*"
 cd bookshelf-api
 php artisan serve</code></pre>
   </figure>
 
-  <p>Se você não utilizar a opção "----using=laravel/laravel:^12.0", o instalador faz algumas perguntas e instala o Laravel 13. Para este curso, responda: <strong>starter kit — None</strong> (nossa API não terá telas de login prontas); <strong>banco de dados — SQLite</strong>, o padrão, apenas por enquanto (no Passo 2 trocamos para o MySQL do Docker); e <strong>npm install — No</strong> (não vamos usar front-end).</p>
+  <p>Este comando não faz perguntas sobre starter kits ou npm. O SQLite inicial permite conferir a página de boas-vindas antes de trocar para o MySQL no Passo 2. O instalador global normalmente cria a versão mais recente; <code>--using</code> seleciona um starter kit personalizado, por isso usamos a restrição explícita do Composer para este curso.</p>
 
   <p>O <code>php artisan serve</code> sobe o servidor de desenvolvimento em <code>http://localhost:8000</code>. Abra esse endereço no navegador: você deve ver a página de boas-vindas do Laravel. Para parar o servidor, pressione <code>Ctrl+C</code>.</p>
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p>Existe um caminho alternativo sem o instalador global: <code>composer create-project laravel/laravel bookshelf-api "12.*"</code>. Os dois chegam ao mesmo lugar — neste curso ficamos com o <code>laravel new</code>, que é o modo recomendado pela documentação oficial.</p>
+    <p>Para trabalhar com este repositório já pronto, siga o <a href="README.md">README</a>. Não execute <code>create-project</code> dentro dele: esse comando é para construir a aplicação do zero, em uma pasta nova.</p>
   </div>
 
-  <p>E o banco de dados? Ainda não conectamos nenhum — de propósito. No Passo 2 o MySQL sobe <strong>via Docker</strong>, e é lá que configuraremos o <code>.env</code> e rodaremos as primeiras migrations.</p>
+  <p>E o banco de dados? A criação do projeto preparou um SQLite inicial. No Passo 2 o MySQL sobe <strong>via Docker</strong>, e é lá que configuraremos o <code>.env</code> e rodaremos as primeiras migrations.</p>
+
+  <h3>Mão na massa: removendo o frontend do esqueleto</h3>
+  <p>Responder <strong>No</strong> ao <code>npm install</code> evita instalar as dependências de JavaScript, mas os arquivos de frontend ainda vêm no esqueleto. Como o BookShelf vai servir JSON, vamos remover os arquivos padrão de CSS, JavaScript, Blade e Vite e ajustar os comandos de desenvolvimento. Pare o servidor com <code>Ctrl+C</code> e execute na raiz de <code>bookshelf-api/</code>:</p>
+
+  <figure class="code code--term">
+    <figcaption>Terminal — remover os arquivos de frontend</figcaption>
+    <pre><code># remove the default frontend files
+rm -f package.json package-lock.json vite.config.js public/favicon.ico \
+  resources/css/app.css resources/js/app.js resources/js/bootstrap.js \
+  resources/views/welcome.blade.php
+
+# remove generated frontend assets, if they exist
+rm -rf node_modules public/build
+rm -f public/hot
+
+# remove the now-empty resource directories
+rmdir resources/css resources/js resources/views resources</code></pre>
+  </figure>
+
+  <p>O <code>rm -f</code> também funciona quando o <code>package-lock.json</code> não existe, como pode acontecer ao pular a instalação do npm. O <code>rmdir</code> remove apenas diretórios vazios; se você já adicionou outros arquivos em <code>resources/</code>, revise esses arquivos antes de remover as pastas.</p>
+
+  <p>A rota inicial ainda chama <code>view('welcome')</code>. Como removemos esse template, substitua o conteúdo de <code>routes/web.php</code> por uma resposta JSON:</p>
+
+  <figure data-source="routes/web.php" class="code code--php">
+    <figcaption>routes/web.php</figcaption>
+    <pre><code>&lt;?php
+
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return response()-&gt;json(['message' =&gt; 'Bookshelf API']);
+});
+</code></pre>
+  </figure>
+
+  <p>Em <code>composer.json</code>, atualize as entradas <code>setup</code> e <code>dev</code> dentro de <code>scripts</code>. O setup passa a executar apenas comandos de PHP, e o dev inicia diretamente o servidor Laravel:</p>
+
+  <figure class="code code--file">
+    <figcaption>composer.json (setup e dev dentro de scripts)</figcaption>
+    <pre><code>"setup": [
+    "composer install",
+    "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+    "@php artisan key:generate",
+    "@php artisan migrate --force"
+],
+"dev": [
+    "Composer\\Config::disableProcessTimeout",
+    "@php artisan serve"
+]</code></pre>
+  </figure>
+
+  <p>Complete a limpeza das configurações:</p>
+  <ul>
+    <li>Em <code>.env</code> e <code>.env.example</code>, remova a variável <code>VITE_APP_NAME</code>.</li>
+    <li>Em <code>.gitignore</code>, remova as linhas <code>/node_modules</code>, <code>/public/build</code> e <code>/public/hot</code>, que eram usadas pelo frontend.</li>
+    <li>No Passo 2, o <code>.dockerignore</code> também ficará sem a entrada <code>node_modules</code>, conforme o exemplo daquela seção.</li>
+  </ul>
+
+  <p>Suba o servidor novamente com <code>php artisan serve</code> ou <code>composer dev</code>. Em outro terminal, confira a resposta da rota inicial:</p>
+
+  <figure class="code code--term">
+    <figcaption>Terminal — verificar a resposta JSON</figcaption>
+    <pre><code>curl http://localhost:8000
+<span class="out">{"message":"Bookshelf API"}</span></code></pre>
+  </figure>
 
   <div class="verify">
     <h4>Como verificar</h4>
     <ul class="checklist">
-      <li><label><input type="checkbox" data-ck="p1-1"> <span><code>php -v</code> mostra PHP 8.4.x, e <code>composer --version</code> e <code>laravel --version</code> respondem sem erro.</span></label></li>
-      <li><label><input type="checkbox" data-ck="p1-2"> <span>Com <code>php artisan serve</code> rodando, <code>http://localhost:8000</code> exibe a página de boas-vindas do Laravel.</span></label></li>
+      <li><label><input type="checkbox" data-ck="p1-1"> <span><code>php -v</code> mostra PHP 8.4.x e <code>composer --version</code> responde sem erro.</span></label></li>
+      <li><label><input type="checkbox" data-ck="p1-2"> <span>Com <code>php artisan serve</code> rodando, <code>http://localhost:8000</code> retorna <code>{"message":"Bookshelf API"}</code>.</span></label></li>
       <li><label><input type="checkbox" data-ck="p1-3"> <span>A pasta <code>bookshelf-api/</code> existe e contém o esqueleto do Laravel (<code>artisan</code>, <code>composer.json</code>, <code>app/</code>…).</span></label></li>
+      <li><label><input type="checkbox" data-ck="p1-4"> <span>Os arquivos de frontend foram removidos, e os scripts <code>setup</code> e <code>dev</code> do Composer não chamam npm, npx ou Vite.</span></label></li>
     </ul>
   </div>
 </section>
@@ -640,103 +713,127 @@ php artisan serve</code></pre>
   <p>Nossa arquitetura terá <strong>dois serviços na mesma rede Docker</strong>:</p>
   <ul>
     <li><strong>mysql</strong> — o banco <code>bookshelf</code>, na porta <code>3306</code>. É o único jeito de ter MySQL neste curso;</li>
-    <li><strong>php</strong> — PHP 8.4 com a aplicação Laravel, expondo a porta <code>8000</code>. Em desenvolvimento, você pode usar este container <em>ou</em> o PHP local da sua máquina.</li>
+    <li><strong>php</strong> — PHP 8.4 com a aplicação Laravel, expondo a porta <code>8000</code> apenas no localhost. Em desenvolvimento, você pode usar este container <em>ou</em> o PHP local da sua máquina.</li>
   </ul>
-  <p>Detalhe importante: dentro da rede Docker, o container PHP enxerga o banco pelo <em>hostname do serviço</em>. Ou seja, no <code>.env</code> o <code>DB_HOST</code> deixa de ser <code>127.0.0.1</code> e vira <code>mysql</code>. Já o PHP rodando na sua máquina continua enxergando o banco por <code>127.0.0.1</code>, porque o compose publica a porta <code>3306</code> para fora do container.</p>
+  <p>Detalhe importante: dentro da rede Docker, o container PHP enxerga o banco pelo <em>hostname do serviço</em>. Ou seja, o <code>DB_HOST</code> precisa ser <code>mysql</code>. Nosso compose fornece esse valor ao container automaticamente. Já o PHP rodando na sua máquina continua enxergando o banco por <code>127.0.0.1</code>, porque o compose publica a porta <code>3306</code> para fora do container.</p>
 
   <h3>Conceito: uma imagem para desenvolver, outra para publicar</h3>
   <p>O container PHP terá <strong>dois Dockerfiles</strong>, porque desenvolvimento e produção pedem coisas diferentes:</p>
   <ul>
-    <li><strong><code>Dockerfile.dev</code></strong> — a imagem de desenvolvimento: instala <em>todas</em> as dependências (inclusive as de teste, como o PHPUnit) e serve a aplicação com o <code>artisan serve</code>, recarregando o código a cada requisição;</li>
-    <li><strong><code>Dockerfile</code></strong> — a imagem de produção: instala só as dependências de runtime (<code>--no-dev</code>), otimiza o autoloader e habilita o <strong>OPcache</strong>, que guarda o PHP compilado em memória.</li>
+    <li><strong><code>Dockerfile.dev</code></strong> — a imagem de desenvolvimento: instala <em>todas</em> as dependências de desenvolvimento e serve a aplicação com o <code>artisan serve</code>, recarregando o código a cada requisição;</li>
+    <li><strong><code>Dockerfile</code></strong> — a imagem de produção: instala só as dependências de runtime (<code>--no-dev</code>), otimiza o autoloader, serve a pasta <code>public/</code> com Apache e habilita o <strong>OPcache</strong>, que guarda o PHP compilado em memória.</li>
   </ul>
   <p>É uma convenção comum: o <code>Dockerfile</code> "sem sobrenome" é o de produção — é ele que pipelines de deploy procuram por padrão — e as variantes ganham sufixo (<code>.dev</code>).</p>
 
   <h3>Mão na massa: Dockerfile.dev</h3>
   <p>Na raiz de <code>bookshelf-api/</code> (ao lado do <code>artisan</code> e do <code>composer.json</code>), crie o arquivo <code>Dockerfile.dev</code>:</p>
 
-  <figure class="code code--file">
+  <figure data-source="Dockerfile.dev" class="code code--file">
     <figcaption>Dockerfile.dev</figcaption>
     <pre><code>FROM php:8.4-cli-trixie
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
-        libzip-dev \
-    &amp;&amp; docker-php-ext-install pdo_mysql zip bcmath \
+    git libzip-dev \
+    &amp;&amp; docker-php-ext-install -j"$(nproc)" pdo_mysql zip bcmath \
     &amp;&amp; apt-get clean &amp;&amp; rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
 COPY . .
 
-RUN composer install
+RUN composer install --no-interaction --prefer-dist
 
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0"]</code></pre>
+CMD ["php", "artisan", "serve", "--host=0.0.0.0"]
+</code></pre>
   </figure>
 
   <div class="callout callout--concept">
     <p class="callout-label">Conceito</p>
-    <p>A imagem oficial do PHP já vem com <code>curl</code>, <code>xml</code> e <code>mbstring</code> habilitados — só precisamos instalar <code>pdo_mysql</code>, <code>zip</code> e <code>bcmath</code>. E o <code>--host=0.0.0.0</code> é obrigatório: sem ele, o <code>artisan serve</code> não aceita conexões vindas de fora do container.</p>
+    <p>A imagem usada fornece as extensões básicas do Laravel; adicionamos <code>pdo_mysql</code>, <code>zip</code> e <code>bcmath</code>. O Git permite ao Composer baixar pacotes quando um arquivo de distribuição não estiver disponível. E o <code>--host=0.0.0.0</code> é obrigatório: sem ele, o <code>artisan serve</code> não aceita conexões vindas de fora do container.</p>
   </div>
 
   <h3>Mão na massa: Dockerfile (produção)</h3>
-  <p>Agora crie o <code>Dockerfile</code> de produção, também na raiz. A estrutura é a mesma; as diferenças estão marcadas com comentários:</p>
+  <p>Agora crie o <code>Dockerfile</code> de produção, também na raiz. Esta versão usa a imagem PHP com Apache e escuta na porta 80 do container. O servidor publica apenas <code>/app/public</code>, e o usuário <code>www-data</code> recebe permissão de escrita nos diretórios de cache e storage:</p>
 
-  <figure class="code code--file">
+  <figure data-source="Dockerfile" class="code code--file">
     <figcaption>Dockerfile</figcaption>
-    <pre><code>FROM php:8.4-cli-trixie
+    <pre><code>FROM php:8.4-apache-trixie
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-# opcache: keeps compiled PHP in memory between requests
 RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends \
-        libzip-dev \
-    &amp;&amp; docker-php-ext-install pdo_mysql zip bcmath opcache \
+    libzip-dev \
+    &amp;&amp; docker-php-ext-install -j"$(nproc)" pdo_mysql zip bcmath opcache \
     &amp;&amp; apt-get clean &amp;&amp; rm -rf /var/lib/apt/lists/*
+
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+
+# Serve only public/, with Laravel's .htaccess handling API routes.
+RUN sed -ri 's!/var/www/html!/app/public!g' /etc/apache2/sites-available/*.conf \
+    &amp;&amp; printf '%s\n' '&lt;Directory /app/public&gt;' '    AllowOverride All' \
+        '    Require all granted' '&lt;/Directory&gt;' &gt; /etc/apache2/conf-available/bookshelf.conf \
+    &amp;&amp; a2enconf bookshelf &amp;&amp; a2enmod rewrite
 
 WORKDIR /app
 
 COPY . .
 
-# no dev dependencies (phpunit etc.) and an optimized class map
-RUN composer install --no-dev --optimize-autoloader
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+    &amp;&amp; chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 8000
+EXPOSE 80
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0"]</code></pre>
+CMD ["apache2-foreground"]
+</code></pre>
   </figure>
 
-  <p>Você não vai usar este arquivo durante o curso — o dia a dia é com o <code>Dockerfile.dev</code> — mas ele fica pronto para o deploy do projeto final. Para construí-lo manualmente um dia: <code>docker build -t bookshelf-api .</code> (sem <code>-f</code>, o Docker usa o <code>Dockerfile</code> por padrão).</p>
+  <p>O desenvolvimento usa <code>Dockerfile.dev</code>. O <code>Dockerfile</code> prepara o servidor HTTP da publicação e define <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code> e logs em stderr. Para construí-lo manualmente um dia: <code>docker build -t bookshelf-api .</code> (sem <code>-f</code>, o Docker usa o <code>Dockerfile</code> por padrão).</p>
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p>Em produção de verdade, o <code>artisan serve</code> daria lugar a um servidor de aplicação (PHP-FPM atrás de um nginx, FrankenPHP…). Isso é assunto para o módulo de deploy — aqui o que importa é o hábito: <strong>imagem de dev e imagem de produção são coisas separadas desde o primeiro dia</strong>.</p>
+    <p>Ao publicar, forneça <code>APP_KEY</code> e as credenciais do banco como variáveis de ambiente, execute <code>php artisan migrate --force</code> e configure HTTPS na infraestrutura. O Apache já substitui o servidor de desenvolvimento nesta imagem. Consulte os <a href="https://laravel.com/docs/12.x/deployment">requisitos oficiais de deploy</a>; o compose deste curso continua sendo de desenvolvimento.</p>
   </div>
 
   <h3>Mão na massa: .dockerignore</h3>
   <p>Antes de construir qualquer imagem, crie também um <code>.dockerignore</code> na raiz, ao lado dos Dockerfiles (ele vale para os dois). Ele é o "<code>.gitignore</code> do build": o que estiver listado nem chega ao Docker. Dois motivos para não pular esta parte: o <code>.env</code> guarda segredos, e tudo o que o <code>COPY</code> leva fica <strong>gravado nas camadas da imagem</strong>; e o <code>vendor/</code> da sua máquina só engordaria o build à toa — o <code>composer install</code> do Dockerfile o reconstrói do zero:</p>
 
-  <figure class="code code--file">
+  <figure data-source=".dockerignore" class="code code--file">
     <figcaption>.dockerignore</figcaption>
     <pre><code>vendor
-node_modules
-.env
-.git</code></pre>
+.env*
+!.env.example
+!.env.testing
+.git
+.claude
+.mcp.json
+.phpunit.cache
+bootstrap/cache/*.php
+database/*.sqlite*
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework/cache/data/*
+!storage/framework/cache/data/.gitignore
+storage/framework/sessions/*
+!storage/framework/sessions/.gitignore
+storage/framework/views/*
+!storage/framework/views/.gitignore
+</code></pre>
   </figure>
 
   <h3>Mão na massa: compose.yaml</h3>
   <p>Também na raiz, crie o <code>compose.yaml</code>, que descreve os dois serviços:</p>
 
-  <figure class="code code--file">
+  <figure data-source="compose.yaml" class="code code--file">
     <figcaption>compose.yaml</figcaption>
     <pre><code>services:
   mysql:
     image: mysql:8.4
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: bookshelf
@@ -747,39 +844,88 @@ node_modules
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--protocol=tcp"]
       interval: 5s
+      timeout: 5s
       retries: 10
+      start_period: 20s
 
   php:
     build:
       context: .
       dockerfile: Dockerfile.dev
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    environment:
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: bookshelf
+      DB_USERNAME: bookshelf
+      DB_PASSWORD: bookshelf
+    depends_on:
+      mysql:
+        condition: service_healthy
     volumes:
       - .:/app
 
 volumes:
-  mysql_data:</code></pre>
+  mysql_data:
+</code></pre>
   </figure>
 
   <div class="callout callout--tip">
     <p class="callout-label">Boas práticas aplicadas</p>
-    <p><strong>Build apontando para o <code>Dockerfile.dev</code></strong>: o compose é a ferramenta do dia a dia de desenvolvimento, então constrói a imagem de dev — o <code>Dockerfile</code> de produção fica reservado para o deploy. <strong>Versão fixa da imagem</strong> (<code>mysql:8.4</code> em vez de <code>latest</code>) e <strong>healthcheck</strong>: sem ele, o <code>depends_on</code> só espera o container <em>iniciar</em> — e comandos como <code>migrate</code> podem falhar na primeira subida porque o MySQL ainda não estava pronto de verdade. Repare também no ping via <code>127.0.0.1</code> com <code>--protocol=tcp</code>, e não <code>localhost</code>: durante a inicialização, a imagem do MySQL sobe um servidor temporário que responde apenas pelo socket local — pingar por TCP garante que "healthy" significa "aceitando conexões de verdade".</p>
+    <p><strong>Build apontando para o <code>Dockerfile.dev</code></strong>: o compose é a ferramenta do dia a dia de desenvolvimento, então constrói a imagem de dev — o <code>Dockerfile</code> de produção fica reservado para o deploy. <strong>Série da imagem fixada</strong> (<code>mysql:8.4</code> em vez de <code>latest</code>; as atualizações dessa série continuam chegando) e <strong>healthcheck</strong>: o <code>depends_on</code> com <code>condition: service_healthy</code> espera o banco ficar pronto; sem essa condição, ele só esperaria o container <em>iniciar</em> — e comandos como <code>migrate</code> podem falhar na primeira subida porque o MySQL ainda não estava pronto de verdade. Repare também no ping via <code>127.0.0.1</code> com <code>--protocol=tcp</code>, e não <code>localhost</code>: durante a inicialização, a imagem do MySQL sobe um servidor temporário que responde apenas pelo socket local — pingar por TCP garante que "healthy" significa "aceitando conexões de verdade".</p>
   </div>
 
   <div class="callout callout--warn">
     <p class="callout-label">Atenção ao volume</p>
-    <p>O bind mount <code>.:/app</code> sobrepõe o que foi copiado na imagem, inclusive o <code>vendor/</code> gerado pelo <code>composer install</code> do Dockerfile. Em desenvolvimento, rode <code>composer install</code> na raiz do projeto na sua máquina, ou dentro do container: <code>docker compose exec php composer install</code>.</p>
+    <p>O bind mount <code>.:/app</code> sobrepõe o que foi copiado na imagem, inclusive o <code>vendor/</code> gerado pelo <code>composer install</code> do Dockerfile. Em desenvolvimento, instale as dependências antes de iniciar o servidor: <code>composer install</code> na sua máquina, ou <code>docker compose run --rm --no-deps php composer install</code>. O comando <code>run</code> funciona mesmo quando o serviço PHP ainda não consegue iniciar.</p>
   </div>
 
   <h3>Mão na massa: configurando o banco no <code>.env</code></h3>
   <p>Na raiz do projeto existe um arquivo chamado <code>.env</code>. Ele guarda as configurações que mudam de máquina para máquina (credenciais de banco, URLs, chaves) — por isso ele nunca vai para o controle de versão. Por padrão o Laravel 12 vem configurado para SQLite; vamos trocar para o MySQL do Docker, usando o usuário <code>bookshelf</code> que o compose cria.</p>
   <p>Repare que <strong>não há nenhum <code>CREATE DATABASE</code> manual</strong>: o container do MySQL já nasce com o banco e o usuário prontos, definidos pelas variáveis de ambiente do <code>compose.yaml</code>.</p>
-  <p>Edite o <code>.env</code> e deixe as linhas <code>DB_*</code> conforme o modo em que o seu PHP roda:</p>
+  <p>Edite o <code>.env</code> e o <code>.env.example</code> com a configuração local abaixo. O compose sobrescreve as variáveis de banco no container, inclusive <code>DB_HOST=mysql</code>, então o mesmo arquivo também funciona no Modo B:</p>
 
   <figure class="code code--file">
     <figcaption>.env</figcaption>
-    <pre><code># Local (PHP running on your machine, MySQL in Docker)
+    <pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=bookshelf
+DB_USERNAME=bookshelf
+DB_PASSWORD=bookshelf</code></pre>
+  </figure>
+
+  <p>Defina também <code>APP_NAME="Bookshelf API"</code> e <code>APP_URL=http://localhost:8000</code> nos dois arquivos. Depois de editar configurações, execute <code>php artisan config:clear</code>. As credenciais do exemplo correspondem ao banco local criado pelo compose.</p>
+
+  <p>Para conferir todas as variáveis do exemplo final, abra o arquivo abaixo. Copie <code>.env.example</code> para <code>.env</code> ao clonar o repositório e execute <code>php artisan key:generate</code> para gerar a chave local.</p>
+  <details>
+    <summary>Arquivo completo: <code>.env.example</code></summary>
+  <figure class="code code--file" data-source=".env.example">
+    <figcaption>.env.example</figcaption>
+    <pre><code>APP_NAME="Bookshelf API"
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+
+APP_MAINTENANCE_DRIVER=file
+# APP_MAINTENANCE_STORE=database
+
+# PHP_CLI_SERVER_WORKERS=4
+
+BCRYPT_ROUNDS=12
+
+LOG_CHANNEL=stack
+LOG_STACK=single
+LOG_DEPRECATIONS_CHANNEL=null
+LOG_LEVEL=debug
+
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -787,16 +933,43 @@ DB_DATABASE=bookshelf
 DB_USERNAME=bookshelf
 DB_PASSWORD=bookshelf
 
-# Docker (PHP running inside the container)
-DB_CONNECTION=mysql
-DB_HOST=mysql
-DB_PORT=3306
-DB_DATABASE=bookshelf
-DB_USERNAME=bookshelf
-DB_PASSWORD=bookshelf</code></pre>
-  </figure>
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_ENCRYPT=false
+SESSION_PATH=/
+SESSION_DOMAIN=null
 
-  <p>Use apenas <strong>um</strong> dos blocos. Dentro da rede Docker, o hostname é o nome do serviço (<code>mysql</code>); da sua máquina, é <code>127.0.0.1</code>.</p>
+BROADCAST_CONNECTION=log
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=database
+
+CACHE_STORE=database
+# CACHE_PREFIX=
+
+MEMCACHED_HOST=127.0.0.1
+
+REDIS_CLIENT=phpredis
+REDIS_HOST=127.0.0.1
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+
+MAIL_MAILER=log
+MAIL_SCHEME=null
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+MAIL_USERNAME=null
+MAIL_PASSWORD=null
+MAIL_FROM_ADDRESS="hello@example.com"
+MAIL_FROM_NAME="${APP_NAME}"
+
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_DEFAULT_REGION=us-east-1
+AWS_BUCKET=
+AWS_USE_PATH_STYLE_ENDPOINT=false
+</code></pre>
+  </figure>
+  </details>
 
   <h3>Mão na massa: subindo o ambiente</h3>
   <p>Escolha o seu modo de desenvolvimento — os dois são válidos, e o MySQL vem do Docker nos dois:</p>
@@ -805,7 +978,7 @@ DB_PASSWORD=bookshelf</code></pre>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
-    <pre><code>docker compose up -d mysql
+    <pre><code>docker compose up -d --wait mysql
 
 # from the project root, run the default migrations and enable API routes
 php artisan migrate
@@ -816,7 +989,8 @@ php artisan install:api</code></pre>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
-    <pre><code>docker compose up -d
+    <pre><code>docker compose run --rm --no-deps php composer install
+docker compose up -d --wait
 
 # run the default migrations and enable API routes inside the container
 docker compose exec php php artisan migrate
@@ -832,14 +1006,14 @@ docker compose exec php php artisan install:api</code></pre>
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p>Daqui em diante, o tutorial mostra os comandos na forma <code>php artisan ...</code> (Modo A). Se você estiver no Modo B, com o PHP no container, basta prefixá-los com <code>docker compose exec php</code>.</p>
+    <p>Daqui em diante, o tutorial mostra comandos locais (Modo A). No Modo B, prefixe <code>php artisan ...</code>, <code>composer ...</code> e <code>./vendor/bin/...</code> com <code>docker compose exec php</code>. O servidor já estará rodando: não execute outro <code>artisan serve</code>. Execute <code>curl</code> na sua máquina.</p>
   </div>
 
   <div class="verify">
     <h4>Como verificar</h4>
     <ul class="checklist">
       <li><label><input type="checkbox" data-ck="p2-1"> <span><code>docker compose ps</code> mostra o serviço <code>mysql</code> como <em>healthy</em> (e o <code>php</code> rodando, se você estiver no Modo B).</span></label></li>
-      <li><label><input type="checkbox" data-ck="p2-2"> <span><code>http://localhost:8000</code> exibe a página de boas-vindas do Laravel.</span></label></li>
+      <li><label><input type="checkbox" data-ck="p2-2"> <span><code>http://localhost:8000</code> retorna <code>{"message":"Bookshelf API"}</code>, como configurado na limpeza do frontend.</span></label></li>
       <li><label><input type="checkbox" data-ck="p2-3"> <span><code>php artisan migrate</code> (ou <code>docker compose exec php php artisan migrate</code>) conecta no banco e roda sem erros — e <code>php artisan migrate:status</code> lista as migrations como <em>Ran</em>.</span></label></li>
       <li><label><input type="checkbox" data-ck="p2-4"> <span>O arquivo <code>routes/api.php</code> existe no projeto.</span></label></li>
       <li><label><input type="checkbox" data-ck="p2-5"> <span>Os arquivos <code>Dockerfile</code>, <code>Dockerfile.dev</code>, <code>.dockerignore</code> e <code>compose.yaml</code> estão na raiz de <code>bookshelf-api/</code>, ao lado do <code>artisan</code>.</span></label></li>
@@ -851,7 +1025,7 @@ docker compose exec php php artisan install:api</code></pre>
   <h2><span class="step-badge">Passo 3</span> Conhecendo o projeto por dentro</h2>
 
   <h3>Conceito: a estrutura de pastas do Laravel 11/12</h3>
-  <p>O <code>laravel new</code> gerou dezenas de arquivos — e no Passo 2 somamos a eles os arquivos de infraestrutura (<code>Dockerfile</code>, <code>Dockerfile.dev</code>, <code>.dockerignore</code>, <code>compose.yaml</code>), todos na raiz do projeto. Calma: você não precisa entender todos hoje. Este é o mapa do que importa:</p>
+  <p>O <code>composer create-project</code> gerou dezenas de arquivos. No Passo 1 removemos o frontend e, no Passo 2, adicionamos os arquivos de infraestrutura (<code>Dockerfile</code>, <code>Dockerfile.dev</code>, <code>.dockerignore</code>, <code>compose.yaml</code>), todos na raiz do projeto. Este é o mapa do que importa após essas mudanças:</p>
 
   <figure class="code code--file" data-nocopy>
     <figcaption>Estrutura de pastas — bookshelf-api/</figcaption>
@@ -871,18 +1045,14 @@ docker compose exec php php artisan install:api</code></pre>
 ├── config/                 # configuration files
 ├── database/
 │   ├── migrations/         # database migrations (Passo 5)
-│   ├── seeders/            # initial/test data (Passo 5)
-│   └── factories/          # data factories
+│   └── seeders/            # sample data (Passo 5)
 ├── public/
 │   └── index.php           # HTTP entry point
-├── resources/
-│   └── views/              # Blade templates (we will not need them)
 ├── routes/
-│   ├── web.php             # web routes
+│   ├── web.php             # JSON welcome response at /
 │   ├── console.php         # Artisan commands
 │   └── api.php             # API routes (created by install:api)
 ├── storage/                # logs, cache, uploads
-├── tests/                  # automated tests
 ├── .env                    # environment variables
 └── composer.json           # PHP dependencies</code></pre>
   </figure>
@@ -895,23 +1065,33 @@ docker compose exec php php artisan install:api</code></pre>
   </div>
 
   <h3>Conceito: o papel do <code>bootstrap/app.php</code></h3>
-  <p>No Laravel 11/12, o <code>bootstrap/app.php</code> centralizou o que antes ficava espalhado em vários arquivos (os antigos Kernels e o RouteServiceProvider). É aqui que o framework é montado: quais arquivos de rota carregar, quais middlewares aplicar, como tratar exceções. Abra o arquivo e observe:</p>
+  <p>No Laravel 11/12, o <code>bootstrap/app.php</code> centralizou o que antes ficava espalhado em vários arquivos (os antigos Kernels e o RouteServiceProvider). É aqui que o framework é montado: quais arquivos de rota carregar, quais middlewares aplicar, como tratar exceções. Substitua o arquivo pela configuração completa abaixo. Além das rotas, <code>shouldRenderJsonWhen()</code> mantém as respostas de erro da API em JSON mesmo quando o cliente esquece o header <code>Accept</code>:</p>
 
-  <figure class="code code--php">
-    <figcaption>bootstrap/app.php (trecho)</figcaption>
-    <pre><code>return Application::configure(basePath: dirname(__DIR__))
+  <figure data-source="bootstrap/app.php" class="code code--php">
+    <figcaption>bootstrap/app.php</figcaption>
+    <pre><code>&lt;?php
+
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+
+return Application::configure(basePath: dirname(__DIR__))
     -&gt;withRouting(
         web: __DIR__.'/../routes/web.php',
-<span class="diff-add">        api: __DIR__.'/../routes/api.php',</span>
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    -&gt;withMiddleware(function (Middleware $middleware) {
-        // global middlewares, groups and aliases are registered here
+    -&gt;withMiddleware(function (Middleware $middleware): void {
+        //
     })
-    -&gt;withExceptions(function (Exceptions $exceptions) {
-        // exception handling
-    })-&gt;create();</code></pre>
+    -&gt;withExceptions(function (Exceptions $exceptions): void {
+        $exceptions-&gt;shouldRenderJsonWhen(function (Request $request, Throwable $exception): bool {
+            return $request-&gt;is('api/*') || $request-&gt;expectsJson();
+        });
+    })-&gt;create();
+</code></pre>
   </figure>
 
   <p>Repare na linha <code>api: __DIR__.'/../routes/api.php'</code> — foi o <code>php artisan install:api</code> do Passo 2 que a adicionou. É por causa dela que as rotas desse arquivo ganham o prefixo <code>/api</code>.</p>
@@ -949,7 +1129,7 @@ docker compose exec php php artisan install:api</code></pre>
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p><code>php artisan route:list</code> mostra todas as rotas registradas no projeto. Use esse comando sempre que quiser conferir o que a sua API expõe. A rota <code>ping</code> é só um experimento — pode removê-la quando chegarmos ao Passo 7.</p>
+    <p><code>php artisan route:list</code> mostra todas as rotas registradas no projeto. Use esse comando sempre que quiser conferir o que a sua API expõe. A rota <code>ping</code> é só um experimento — será removida quando substituirmos o arquivo no Passo 7.</p>
   </div>
 
   <div class="verify">
@@ -1025,7 +1205,7 @@ docker compose exec php php artisan install:api</code></pre>
 
   <div class="callout callout--tip">
     <p class="callout-label">Boa prática</p>
-    <p><strong>Nunca altere o banco de dados manualmente.</strong> Toda mudança estrutural deve ser feita por migration; dados iniciais e de teste, por seeders e factories. Essa é uma das regras de ouro da comunidade Laravel.</p>
+    <p><strong>Nunca altere o banco de dados manualmente.</strong> Toda mudança estrutural deve ser feita por migration; os dados iniciais deste projeto são criados pelos seeders. Essa é uma das regras de ouro da comunidade Laravel.</p>
   </div>
 
   <p>O BookShelf precisa de duas tabelas, conforme o enunciado do projeto:</p>
@@ -1048,10 +1228,10 @@ docker compose exec php php artisan install:api</code></pre>
 php artisan make:migration create_books_table</code></pre>
   </figure>
 
-  <p>Repare no nome: <code>create_genres_table</code> segue a convenção <em>snake_case descritivo</em>, e o Laravel é esperto — ao ver esse padrão, já gera o esqueleto com <code>Schema::create('genres', ...)</code> pronto. Edite os dois arquivos criados em <code>database/migrations/</code>:</p>
+  <p>Repare no nome: <code>create_genres_table</code> segue a convenção <em>snake_case descritivo</em>, e o Laravel é esperto — ao ver esse padrão, já gera o esqueleto com <code>Schema::create('genres', ...)</code> pronto. Edite os dois arquivos criados em <code>database/migrations/</code>. Os timestamps dos nomes abaixo vêm do repositório; no seu projeto, mantenha os nomes que o Artisan gerou:</p>
 
-  <figure class="code code--php">
-    <figcaption>database/migrations/xxxx_create_genres_table.php</figcaption>
+  <figure data-source="database/migrations/2026_07_21_011934_create_genres_table.php" class="code code--php">
+    <figcaption>database/migrations/2026_07_21_011934_create_genres_table.php</figcaption>
     <pre><code>&lt;?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -1060,25 +1240,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-<span class="diff-add">        Schema::create('genres', function (Blueprint $table) {</span>
-<span class="diff-add">            $table-&gt;id();</span>
-<span class="diff-add">            $table-&gt;string('name');</span>
-<span class="diff-add">            $table-&gt;text('description')-&gt;nullable();</span>
-<span class="diff-add">            $table-&gt;timestamps();</span>
-<span class="diff-add">        });</span>
+        Schema::create('genres', function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;string('name');
+            $table-&gt;text('description')-&gt;nullable();
+            $table-&gt;timestamps();
+        });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('genres');
     }
-};</code></pre>
+};
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
-    <figcaption>database/migrations/xxxx_create_books_table.php</figcaption>
+  <figure data-source="database/migrations/2026_07_21_011939_create_books_table.php" class="code code--php">
+    <figcaption>database/migrations/2026_07_21_011939_create_books_table.php</figcaption>
     <pre><code>&lt;?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -1087,25 +1274,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-<span class="diff-add">        Schema::create('books', function (Blueprint $table) {</span>
-<span class="diff-add">            $table-&gt;id();</span>
-<span class="diff-add">            $table-&gt;foreignId('genre_id')-&gt;constrained()-&gt;cascadeOnDelete();</span>
-<span class="diff-add">            $table-&gt;string('title');</span>
-<span class="diff-add">            $table-&gt;string('author');</span>
-<span class="diff-add">            $table-&gt;integer('pages')-&gt;nullable();</span>
-<span class="diff-add">            $table-&gt;enum('status', ['to_read', 'reading', 'finished'])-&gt;default('to_read');</span>
-<span class="diff-add">            $table-&gt;unsignedTinyInteger('rating')-&gt;nullable();</span>
-<span class="diff-add">            $table-&gt;timestamps();</span>
-<span class="diff-add">        });</span>
+        Schema::create('books', function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;foreignId('genre_id')-&gt;constrained()-&gt;cascadeOnDelete();
+            $table-&gt;string('title');
+            $table-&gt;string('author');
+            $table-&gt;integer('pages')-&gt;nullable();
+            $table-&gt;enum('status', ['to_read', 'reading', 'finished'])-&gt;default('to_read');
+            $table-&gt;unsignedTinyInteger('rating')-&gt;nullable();
+            $table-&gt;timestamps();
+        });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('books');
     }
-};</code></pre>
+};
+</code></pre>
   </figure>
 
   <p>Linha a linha do que há de novo:</p>
@@ -1115,7 +1309,7 @@ return new class extends Migration
     <li><code>-&gt;cascadeOnDelete()</code> — se um gênero for excluído, <strong>o banco exclui automaticamente todos os livros daquele gênero</strong>. Em projetos mais antigos você verá a grafia <code>-&gt;onDelete('cascade')</code> — é exatamente a mesma coisa. Vamos ver a cascata acontecendo ao vivo no Passo 11;</li>
     <li><code>enum('status', [...])-&gt;default('to_read')</code> — o banco só aceita um dos três valores da lista, e novos livros nascem como <code>to_read</code>;</li>
     <li><code>-&gt;nullable()</code> — a coluna aceita ficar vazia (<code>description</code>, <code>pages</code>, <code>rating</code> são opcionais);</li>
-    <li><code>timestamps()</code> — cria <code>created_at</code> e <code>updated_at</code>, que o Laravel preenche sozinho.</li>
+    <li><code>timestamps()</code> — cria <code>created_at</code> e <code>updated_at</code>. O Eloquent os preenche automaticamente; inserts diretos precisam informá-los.</li>
   </ul>
 
   <p>Aplique as migrations:</p>
@@ -1126,7 +1320,7 @@ return new class extends Migration
   </figure>
 
   <h3>Conceito: seeders são dados de partida reproduzíveis</h3>
-  <p>Um banco recém-criado é um deserto — e testar CRUD num deserto é chato. <strong>Seeders</strong> são classes que populam o banco com dados iniciais ou de teste, de forma reproduzível: qualquer pessoa roda <code>php artisan db:seed</code> e obtém o mesmo estado. O enunciado do BookShelf exige <strong>pelo menos 4 gêneros e 12 livros</strong>.</p>
+  <p>Um banco recém-criado é um deserto — e testar CRUD num deserto é chato. <strong>Seeders</strong> são classes que populam o banco com dados iniciais ou de teste, de forma reproduzível: uma base vazia recebe os mesmos dados ao rodar <code>php artisan db:seed</code>. Os seeders iniciais abaixo usam INSERT; no Passo 6 vamos torná-los seguros para repetir. O enunciado do BookShelf exige <strong>pelo menos 4 gêneros e 12 livros</strong>.</p>
 
   <h3>Mão na massa: criando os seeders</h3>
 
@@ -1222,32 +1416,39 @@ class BookSeeder extends Seeder
 }</code></pre>
   </figure>
 
-  <p>Dois truques nesse código que valem a explicação:</p>
+  <p>Dois detalhes desse código que valem a explicação:</p>
   <ul>
     <li><code>DB::table('genres')-&gt;pluck('id', 'name')</code> devolve um mapa <code>nome =&gt; id</code> dos gêneros já inseridos. Assim o seeder de livros descobre o <code>genre_id</code> certo pelo nome, sem depender de IDs fixos;</li>
     <li>Como estamos usando o <code>DB::table()-&gt;insert()</code> (acesso direto à tabela), preenchemos <code>created_at</code>/<code>updated_at</code> na mão. No Passo 6 você conhecerá os Models — e verá que com eles os timestamps são automáticos.</li>
   </ul>
 
-  <p>Falta orquestrar: o <code>DatabaseSeeder</code> é o maestro que decide quais seeders rodam e em que ordem (gêneros antes de livros, claro). Substitua o conteúdo do método <code>run()</code>:</p>
+  <p>Falta orquestrar: o <code>DatabaseSeeder</code> é o maestro que decide quais seeders rodam e em que ordem (gêneros antes de livros, claro). Substitua o conteúdo do arquivo pelo exemplo abaixo. Assim removemos também a criação do usuário de demonstração e os imports que vieram no esqueleto: nesta etapa, os dados de partida são apenas os gêneros e livros. A transação faz os dois seeders serem confirmados juntos ou desfeitos se houver falha.</p>
 
-  <figure class="code code--php">
+  <figure data-source="database/seeders/DatabaseSeeder.php" class="code code--php">
     <figcaption>database/seeders/DatabaseSeeder.php</figcaption>
     <pre><code>&lt;?php
 
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Seed the application's database.
+     */
     public function run(): void
     {
-<span class="diff-add">        $this-&gt;call([</span>
-<span class="diff-add">            GenreSeeder::class,</span>
-<span class="diff-add">            BookSeeder::class,</span>
-<span class="diff-add">        ]);</span>
+        DB::transaction(function () {
+            $this-&gt;call([
+                GenreSeeder::class,
+                BookSeeder::class,
+            ]);
+        });
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
   <p>Agora popule o banco:</p>
@@ -1259,7 +1460,7 @@ class DatabaseSeeder extends Seeder
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p>Quer zerar tudo e recomeçar do estado limpo? <code>php artisan migrate:fresh --seed</code> derruba as tabelas, roda todas as migrations de novo e executa os seeders. Vamos usar esse comando antes da bateria de testes do Passo 11.</p>
+    <p>Quer zerar tudo e recomeçar do estado limpo? <code>php artisan migrate:fresh --seed</code> derruba as tabelas, roda todas as migrations de novo e executa os seeders. Vamos usar esse comando antes das verificações manuais do Passo 11.</p>
   </div>
 
   <div class="verify">
@@ -1301,70 +1502,70 @@ php artisan make:model Book</code></pre>
 
   <p>Edite os dois arquivos criados em <code>app/Models/</code>:</p>
 
-  <figure class="code code--php">
+  <figure data-source="app/Models/Genre.php" class="code code--php">
     <figcaption>app/Models/Genre.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Models;
 
-<span class="diff-add">use Illuminate\Database\Eloquent\Factories\HasFactory;</span>
 use Illuminate\Database\Eloquent\Model;
-<span class="diff-add">use Illuminate\Database\Eloquent\Relations\HasMany;</span>
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Genre extends Model
 {
-<span class="diff-del">    //</span>
-<span class="diff-add">    use HasFactory;</span>
-<span class="diff-add"></span>
-<span class="diff-add">    protected $fillable = [</span>
-<span class="diff-add">        'name',</span>
-<span class="diff-add">        'description',</span>
-<span class="diff-add">    ];</span>
-<span class="diff-add"></span>
-<span class="diff-add">    public function books(): HasMany</span>
-<span class="diff-add">    {</span>
-<span class="diff-add">        return $this-&gt;hasMany(Book::class);</span>
-<span class="diff-add">    }</span>
-}</code></pre>
+    protected $fillable = ['name', 'description'];
+
+    public function books(): HasMany
+    {
+        return $this-&gt;hasMany(Book::class);
+    }
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="app/Models/Book.php" class="code code--php">
     <figcaption>app/Models/Book.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Models;
 
-<span class="diff-add">use Illuminate\Database\Eloquent\Factories\HasFactory;</span>
 use Illuminate\Database\Eloquent\Model;
-<span class="diff-add">use Illuminate\Database\Eloquent\Relations\BelongsTo;</span>
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Book extends Model
 {
-<span class="diff-del">    //</span>
-<span class="diff-add">    use HasFactory;</span>
-<span class="diff-add"></span>
-<span class="diff-add">    protected $fillable = [</span>
-<span class="diff-add">        'genre_id',</span>
-<span class="diff-add">        'title',</span>
-<span class="diff-add">        'author',</span>
-<span class="diff-add">        'pages',</span>
-<span class="diff-add">        'status',</span>
-<span class="diff-add">        'rating',</span>
-<span class="diff-add">    ];</span>
-<span class="diff-add"></span>
-<span class="diff-add">    public function genre(): BelongsTo</span>
-<span class="diff-add">    {</span>
-<span class="diff-add">        return $this-&gt;belongsTo(Genre::class);</span>
-<span class="diff-add">    }</span>
-}</code></pre>
+    protected $attributes = ['status' =&gt; 'to_read'];
+
+    protected $fillable = [
+        'genre_id',
+        'title',
+        'author',
+        'pages',
+        'status',
+        'rating',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'genre_id' =&gt; 'integer',
+            'pages' =&gt; 'integer',
+            'rating' =&gt; 'integer',
+        ];
+    }
+
+    public function genre(): BelongsTo
+    {
+        return $this-&gt;belongsTo(Genre::class);
+    }
+}
+</code></pre>
   </figure>
 
-  <p>Repare no <code>use HasFactory;</code> e no <code>use</code> que o acompanha lá em cima: eles estão marcados como linhas novas porque o <code>php artisan make:model Genre</code> <strong>não</strong> os gera. O esqueleto que o Artisan cria traz só o <code>use Illuminate\Database\Eloquent\Model;</code> e um <code>//</code> no corpo da classe — o trait e o seu <code>use</code> só aparecem se você passar a opção <code>--factory</code> (ou <code>-f</code>). Nós os adicionamos à mão: é o <code>HasFactory</code> que liga o model às <em>factories</em> de dados de teste que vamos sugerir como próximo passo no Passo 12.</p>
+  <p>Esses models serão usados no CRUD, nos relacionamentos e nos seeders com os dados conhecidos da nossa estante.</p>
 
-  <div class="callout callout--tip">
-    <p class="callout-label">Dica</p>
-    <p>Para não digitar isso toda vez, gere o model já com a factory: <code>php artisan make:model Genre --factory</code>. O Artisan escreve o <code>use HasFactory;</code> por você (com um docblock <code>@use HasFactory&lt;...&gt;</code> extra) e ainda cria o arquivo <code>database/factories/GenreFactory.php</code>.</p>
-  </div>
+  <h3>Conceito: defaults e tipos na resposta</h3>
+  <p>O <code>$attributes</code> de <code>Book</code> declara o mesmo default <code>to_read</code> da migration. Assim, o objeto em memória já conhece esse valor na resposta do POST, antes de qualquer nova consulta. Os <code>casts()</code> transformam <code>genre_id</code>, <code>pages</code> e <code>rating</code> em inteiros; valores nulos continuam nulos, e números enviados como strings não mudam o tipo do JSON entre POST e GET.</p>
 
   <h3>Conceito: o que é o <code>$fillable</code>?</h3>
   <p>Métodos como <code>Book::create($data)</code> fazem <em>atribuição em massa</em>: preenchem várias colunas de uma vez a partir de um array. Isso é conveniente — e perigoso, se o array vier direto do cliente com campos que ele não deveria alterar. O <code>$fillable</code> é a lista de permissão: <strong>só as colunas listadas podem ser preenchidas em massa</strong>. Qualquer outro campo enviado é silenciosamente ignorado.</p>
@@ -1384,28 +1585,28 @@ class Book extends Model
 
   <div class="callout callout--tip">
     <p class="callout-label">Dica</p>
-    <p>Agora que os models existem, os seeders poderiam ser reescritos com <code>Genre::create([...])</code> e <code>Book::create([...])</code> — com timestamps automáticos. As duas formas são válidas; deixamos o <code>DB::table()</code> como está para você conhecer as duas. Abaixo, a título de comparação, o diff exato de cada arquivo.</p>
+    <p>Agora que os models existem, vamos usar <code>Genre::create([...])</code> e <code>Book::create([...])</code> nos seeders. O <code>DB::table()</code> do Passo 5 mostrou como gravar dados antes de criar os models; daqui em diante, o Eloquent aplica as regras dos models e preenche os timestamps automaticamente.</p>
   </div>
 
-  <h3>Aprofundando: os seeders reescritos com Eloquent</h3>
-  <p>A troca é opcional — o resultado no banco é idêntico. Se você quiser fazê-la, este é o diff em relação aos seeders do Passo 5:</p>
+  <h3>Mão na massa: reescrevendo os seeders com Eloquent</h3>
+  <p>Adote as versões completas abaixo. Os mesmos gêneros e livros passam a usar <code>updateOrCreate()</code>: um gênero é identificado pelo nome, e um livro pelo título e autor. Executar <code>db:seed</code> novamente atualiza os exemplos em vez de duplicá-los. Os timestamps agora são automáticos.</p>
 
-  <figure class="code code--php">
+  <figure data-source="database/seeders/GenreSeeder.php" class="code code--php">
     <figcaption>database/seeders/GenreSeeder.php</figcaption>
     <pre><code>&lt;?php
 
 namespace Database\Seeders;
 
-<span class="diff-add">use App\Models\Genre;</span>
+use App\Models\Genre;
 use Illuminate\Database\Seeder;
-<span class="diff-del">use Illuminate\Support\Facades\DB;</span>
 
 class GenreSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-<span class="diff-del">        $now = now();</span>
-<span class="diff-del"></span>
         $genres = [
             ['name' =&gt; 'Fantasy',         'description' =&gt; 'Magic, mythical creatures and epic quests.'],
             ['name' =&gt; 'Science Fiction', 'description' =&gt; 'Futuristic technology, space travel and speculative worlds.'],
@@ -1414,34 +1615,31 @@ class GenreSeeder extends Seeder
         ];
 
         foreach ($genres as $genre) {
-<span class="diff-del">            DB::table('genres')-&gt;insert($genre + [</span>
-<span class="diff-del">                'created_at' =&gt; $now,</span>
-<span class="diff-del">                'updated_at' =&gt; $now,</span>
-<span class="diff-del">            ]);</span>
-<span class="diff-add">            Genre::create($genre);</span>
+            Genre::updateOrCreate(['name' =&gt; $genre['name']], $genre);
         }
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="database/seeders/BookSeeder.php" class="code code--php">
     <figcaption>database/seeders/BookSeeder.php</figcaption>
     <pre><code>&lt;?php
 
 namespace Database\Seeders;
 
-<span class="diff-add">use App\Models\Book;</span>
-<span class="diff-add">use App\Models\Genre;</span>
+use App\Models\Book;
+use App\Models\Genre;
 use Illuminate\Database\Seeder;
-<span class="diff-del">use Illuminate\Support\Facades\DB;</span>
 
 class BookSeeder extends Seeder
 {
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-<span class="diff-del">        $now = now();</span>
-<span class="diff-del">        $genreIds = DB::table('genres')-&gt;pluck('id', 'name');</span>
-<span class="diff-add">        $genreIds = Genre::pluck('id', 'name');</span>
+        $genreIds = Genre::pluck('id', 'name');
 
         $books = [
             // Fantasy
@@ -1466,28 +1664,27 @@ class BookSeeder extends Seeder
         ];
 
         foreach ($books as $book) {
-<span class="diff-del">            DB::table('books')-&gt;insert([</span>
-<span class="diff-add">            Book::create([</span>
-                'genre_id'   =&gt; $genreIds[$book['genre']],
-                'title'      =&gt; $book['title'],
-                'author'     =&gt; $book['author'],
-                'pages'      =&gt; $book['pages'],
-                'status'     =&gt; $book['status'],
-                'rating'     =&gt; $book['rating'],
-<span class="diff-del">                'created_at' =&gt; $now,</span>
-<span class="diff-del">                'updated_at' =&gt; $now,</span>
+            Book::updateOrCreate([
+                'title' =&gt; $book['title'],
+                'author' =&gt; $book['author'],
+            ], [
+                'genre_id' =&gt; $genreIds[$book['genre']],
+                'pages' =&gt; $book['pages'],
+                'status' =&gt; $book['status'],
+                'rating' =&gt; $book['rating'],
             ]);
         }
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
   <p>Repare no que mudou — e no que <em>deixou</em> de existir:</p>
   <ul>
-    <li><code>Genre::create($genre)</code> e <code>Book::create([...])</code> passam pela <em>atribuição em massa</em> que acabamos de estudar: só as colunas do <code>$fillable</code> são preenchidas. É por isso que esta versão só funciona <strong>depois</strong> do Passo 6 — sem o <code>$fillable</code>, o Eloquent lançaria <code>MassAssignmentException</code>;</li>
+    <li><code>Genre::updateOrCreate(...)</code> e <code>Book::updateOrCreate(...)</code> passam pela <em>atribuição em massa</em> que acabamos de estudar: só as colunas do <code>$fillable</code> são preenchidas. O <code>$fillable</code> protege essas operações na aplicação; durante seeders, o Laravel desabilita temporariamente essa proteção. Por isso, use somente dados controlados nos seeders;</li>
     <li>o <code>$now</code> e os campos <code>created_at</code>/<code>updated_at</code> sumiram: o Eloquent preenche os timestamps sozinho a cada <code>create()</code>;</li>
     <li><code>Genre::pluck('id', 'name')</code> faz a mesma consulta de antes, mas sem citar o nome da tabela — o model já sabe, pela convenção, que fala com <code>genres</code>;</li>
-    <li>as listas de dados (<code>$genres</code> e <code>$books</code>) não mudaram em nada — a reescrita troca só a forma de <em>gravar</em>, não o quê.</li>
+    <li>as listas de dados (<code>$genres</code> e <code>$books</code>) não mudaram em nada — a reescrita mantém os dados de exemplo e acrescenta a possibilidade de repetir a gravação sem duplicá-los.</li>
   </ul>
 
   <p>Para conferir na prática, rode <code>php artisan migrate:fresh --seed</code> após a troca: as contagens do tinker (4 gêneros, 12 livros) continuam exatamente as mesmas.</p>
@@ -1651,7 +1848,7 @@ class BookController extends Controller
     <p><strong>Você vai ver por aí: route model binding.</strong> Em muito código Laravel a assinatura seria <code>show(Genre $genre)</code> — o framework busca o registro e injeta o model pronto, com 404 automático. A pergunta certa para escolher entre binding e id explícito não é "qual é melhor?", e sim <strong>onde mora a busca no banco</strong>. O binding faz o fetch na camada de roteamento, <em>antes</em> do controller. Num projeto em que o controller fala direto com o Eloquent, isso é ótimo: menos código, 404 de graça. Mas no Passo 8 vamos refatorar para que <strong>só a camada Service toque o banco</strong> — e aí o binding jogaria contra: o <code>findOrFail</code> do service viraria código redundante, o acesso ao banco ficaria espalhado em duas camadas, e os services deixariam de ser autossuficientes (um job ou command que chamasse <code>update($id, $data)</code> teria que buscar o model por conta própria). Por isso, <strong>neste projeto</strong>, ids explícitos são a escolha coerente — não uma superioridade geral de um sobre o outro. Se um dia a URL usasse slug/UUID ou houvesse rotas aninhadas com escopo, a balança penderia de volta para o binding.</p>
     <p>Uma aresta para conhecer (que, aliás, o binding <em>não</em> resolve de verdade): <strong>sem uma restrição numérica</strong>, um <code>GET /api/genres/abc</code> casa com a rota GET e tenta entregar a string <code>abc</code> ao parâmetro <code>int $id</code> do controller. Isso estoura um <code>TypeError</code> — status <strong>500</strong> — em vez de 404. Com binding implícito o mesmo request viraria <code>WHERE id = 'abc'</code>, que retorna 404 no MySQL mas pode estourar 500 no Postgres.</p>
     <p>Um <strong>405 Method Not Allowed</strong> conta outra história: nenhuma rota aceitou o <em>verbo</em> enviado, mas o Laravel encontrou a mesma URL registrada para outro verbo. Imagine que somente <code>DELETE books/{id}</code> tenha <code>-&gt;whereNumber('id')</code>, enquanto as rotas GET/PUT/PATCH de <code>books/{book}</code> continuem sem restrição. Em <code>DELETE /api/books/abc</code>, a rota DELETE rejeita <code>abc</code>, porém as rotas dos outros verbos ainda reconhecem a URL; por isso o roteador responde 405, e não 500 nem 404. Para obter 404, <strong>todas as rotas que compartilham esse segmento dinâmico precisam rejeitar o valor</strong>.</p>
-    <p>O nome dentro de <code>whereNumber()</code> ou <code>Route::pattern()</code> também precisa ser o nome real do parâmetro. Por padrão, <code>apiResource('genres', ...)</code> gera <code>{genre}</code> e <code>apiResource('books', ...)</code> gera <code>{book}</code>; portanto, <code>whereNumber('id')</code> e <code>Route::pattern('id', '[0-9]+')</code> <strong>não</strong> atingem essas rotas. Abaixo aplicaremos <code>whereNumber('genre')</code> e <code>whereNumber('book')</code> aos resources inteiros. Numa rota declarada como <code>books/{id}</code>, aí sim o nome correto é <code>id</code>. Como alternativa global, você pode definir padrões para <code>genre</code> e <code>book</code>, ou primeiro renomear os parâmetros dos resources para <code>id</code>.</p>
+    <p>O nome dentro de <code>whereNumber()</code> ou <code>Route::pattern()</code> também precisa ser o nome real do parâmetro. Por padrão, <code>apiResource('genres', ...)</code> gera <code>{genre}</code> e <code>apiResource('books', ...)</code> gera <code>{book}</code>; portanto, <code>whereNumber('id')</code> e <code>Route::pattern('id', '[0-9]+')</code> <strong>não</strong> atingem essas rotas. Abaixo aplicaremos uma expressão numérica aos parâmetros <code>genre</code> e <code>book</code> dos resources inteiros. Numa rota declarada como <code>books/{id}</code>, aí sim o nome correto é <code>id</code>. Como alternativa global, você pode definir padrões para <code>genre</code> e <code>book</code>, ou primeiro renomear os parâmetros dos resources para <code>id</code>.</p>
   </div>
 
   <div class="callout callout--warn">
@@ -1662,7 +1859,7 @@ class BookController extends Controller
   <h3>Mão na massa: registrando as rotas com <code>apiResource</code></h3>
   <p>Substitua <strong>todo</strong> o conteúdo de <code>routes/api.php</code> (incluindo a rota <code>/user</code> de exemplo e o nosso <code>ping</code>) por:</p>
 
-  <figure class="code code--php">
+  <figure data-source="routes/api.php" class="code code--php">
     <figcaption>routes/api.php</figcaption>
     <pre><code>&lt;?php
 
@@ -1671,15 +1868,16 @@ use App\Http\Controllers\Api\GenreController;
 use Illuminate\Support\Facades\Route;
 
 Route::apiResource('genres', GenreController::class)
-    -&gt;whereNumber('genre');
+    -&gt;where(['genre' =&gt; '[0-9]{1,18}']);
 
 Route::apiResource('books', BookController::class)
-    -&gt;whereNumber('book');</code></pre>
+    -&gt;where(['book' =&gt; '[0-9]{1,18}']);
+</code></pre>
   </figure>
 
   <p>Cada <code>Route::apiResource</code> registra de uma vez as cinco rotas RESTful (<code>index</code>, <code>store</code>, <code>show</code>, <code>update</code>, <code>destroy</code>) apontando para os métodos de mesmo nome do controller. Duas declarações, dez endpoints — exatamente a tabela da introdução.</p>
 
-  <p>Os dois <code>whereNumber()</code> fazem parte da implementação, não são uma dica opcional: o Laravel aplica a restrição a todas as rotas geradas pelo respectivo resource. Assim, um identificador não numérico morre no roteador com 404 antes de chegar ao controller, qualquer que seja o verbo HTTP.</p>
+  <p>As duas restrições <code>where([...])</code> fazem parte da implementação, não são uma dica opcional: o Laravel aplica a restrição a todas as rotas geradas pelo respectivo resource. A expressão <code>[0-9]{1,18}</code> aceita de 1 a 18 dígitos. Esse limite cabe no <code>int</code> do PHP de 64 bits e impede erros de conversão com números gigantes. A restrição alcança todos os verbos do resource; identificadores fora desse formato recebem 404 antes do controller.</p>
 
   <p>Um detalhe que o <code>route:list</code> vai revelar: o <code>update</code> é registrado como <code>PUT|PATCH</code> — os dois verbos caem no mesmo método. A rigor, <strong>PUT</strong> significa substituir o recurso inteiro e <strong>PATCH</strong>, atualizá-lo parcialmente; na prática, a maioria das APIs (a nossa incluída) aceita os dois com a mesma semântica parcial. Guarde a distinção — ela adora aparecer em entrevistas.</p>
 
@@ -1738,7 +1936,7 @@ curl -i -X DELETE http://localhost:8000/api/books/abc -H 'Accept: application/js
 
   <div class="callout callout--concept">
     <p class="callout-label">Conceito</p>
-    <p><strong>Por que usar Services?</strong> Controllers magros e Services focados facilitam testes unitários, reutilização da lógica em outros contextos (CLI, filas, eventos) e manutenção a longo prazo. O controller cuida do HTTP; o service cuida do negócio.</p>
+    <p><strong>Por que usar Services?</strong> Controllers magros e Services focados facilitam a reutilização da lógica em outros contextos (CLI, filas, eventos) e a manutenção a longo prazo. O controller cuida do HTTP; o service cuida do negócio.</p>
   </div>
 
   <h3>Mão na massa: criando os Services</h3>
@@ -1751,7 +1949,7 @@ curl -i -X DELETE http://localhost:8000/api/books/abc -H 'Accept: application/js
 
   <p>Graças ao PSR-4 (Passo 10), basta o namespace <code>App\Services</code> casar com a pasta <code>app/Services/</code> para o Composer encontrar as classes sozinho. Crie os dois arquivos:</p>
 
-  <figure class="code code--php">
+  <figure data-source="app/Services/GenreService.php" class="code code--php">
     <figcaption>app/Services/GenreService.php</figcaption>
     <pre><code>&lt;?php
 
@@ -1764,7 +1962,7 @@ class GenreService
 {
     public function listAll(): Collection
     {
-        return Genre::all();
+        return Genre::orderBy('id')-&gt;get();
     }
 
     public function create(array $data): Genre
@@ -1789,10 +1987,11 @@ class GenreService
     {
         Genre::findOrFail($id)-&gt;delete();
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="app/Services/BookService.php" class="code code--php">
     <figcaption>app/Services/BookService.php</figcaption>
     <pre><code>&lt;?php
 
@@ -1805,12 +2004,12 @@ class BookService
 {
     public function listAll(): Collection
     {
-        return Book::with('genre')-&gt;get();
+        return Book::with('genre')-&gt;orderBy('id')-&gt;get();
     }
 
     public function create(array $data): Book
     {
-        return Book::create($data);
+        return Book::create($data)-&gt;load('genre');
     }
 
     public function findById(int $id): Book
@@ -1823,18 +2022,19 @@ class BookService
         $book = Book::findOrFail($id);
         $book-&gt;update($data);
 
-        return $book;
+        return $book-&gt;load('genre');
     }
 
     public function delete(int $id): void
     {
         Book::findOrFail($id)-&gt;delete();
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
   <h3>Aprofundando: eager loading e o problema N+1</h3>
-  <p>Duas linhas do <code>BookService</code> merecem parar tudo: o <code>Book::with('genre')</code> do <code>listAll()</code> e do <code>findById()</code>. Sem esse <code>with()</code> o código continua funcionando — e é exatamente por isso que o <strong>N+1</strong> é o problema de performance mais comum em APIs Laravel: ele não quebra nada, só deixa tudo lento, e em silêncio. Vamos ver o antes e o depois, em quatro tempos.</p>
+  <p>O <code>BookService</code> carrega o gênero em todas as operações que devolvem um livro. Na criação e atualização, <code>load('genre')</code> carrega a relação depois de salvar, inclusive quando o gênero mudou. Duas linhas merecem atenção especial: o <code>Book::with('genre')</code> do <code>listAll()</code> e do <code>findById()</code>. Sem esse <code>with()</code> o código continua funcionando — e é exatamente por isso que o <strong>N+1</strong> é o problema de performance mais comum em APIs Laravel: ele não quebra nada, só deixa tudo lento, e em silêncio. Vamos ver o antes e o depois, em quatro tempos.</p>
 
   <h4>1. Sem eager loading, o gênero simplesmente não vem</h4>
   <p>Suponha que o service fizesse apenas <code>Book::findOrFail($id)</code>, sem o <code>with()</code>. Esta seria a resposta de <code>GET /api/books/1</code>:</p>
@@ -1859,7 +2059,7 @@ class BookService
 }</code></pre>
   </figure>
 
-  <p>Olhe o que o cliente recebeu sobre o gênero: <code>"genre_id": 1</code>. Um número. Para escrever "The Hobbit — Fantasy" numa tela, o app precisa fazer uma <strong>segunda requisição</strong>, <code>GET /api/genres/1</code>. Numa listagem de 12 livros, são até 12 requisições extras — cada uma com uma viagem de rede inteira. O N+1 <em>começa</em> aqui, do lado de fora da API: uma consulta para a lista, mais N para completar cada item.</p>
+  <p>Os timestamps destas saídas são ilustrativos; no seu banco refletirão o momento da execução. Olhe o que o cliente recebeu sobre o gênero: <code>"genre_id": 1</code>. Um número. Para escrever "The Hobbit — Fantasy" numa tela, o app precisa fazer uma <strong>segunda requisição</strong>, <code>GET /api/genres/1</code>. Numa listagem de 12 livros, são até 12 requisições extras — cada uma com uma viagem de rede inteira. O N+1 <em>começa</em> aqui, do lado de fora da API: uma consulta para a lista, mais N para completar cada item.</p>
 
   <h4>2. A saída ingênua: tocar em <code>$book-&gt;genre</code> dentro de um laço</h4>
   <p>"Fácil: eu embuto o gênero na resposta e pronto." E aí o Eloquent faz algo muito conveniente e muito caro — o <strong>lazy loading</strong>: na primeira vez que você toca em <code>$book-&gt;genre</code>, ele vai ao banco buscar aquele gênero. Uma consulta <em>por livro</em>. Dá para ver acontecendo com o registrador de consultas do Laravel, no tinker:</p>
@@ -1880,7 +2080,7 @@ class BookService
 
   <p>Treze consultas para montar uma lista de doze livros: <strong>1</strong> para os livros <strong>+ N</strong> para os gêneros — daí o nome do problema. E o número acompanha o tamanho da estante: com 1.000 livros seriam 1.001 consultas na mesma rota. Repare também no desperdício: são só <strong>4</strong> gêneros no banco, e o código foi buscar o mesmo registro várias vezes.</p>
 
-  <h4>3. O <code>with('genre')</code>: duas consultas, sempre</h4>
+  <h4>3. O <code>with('genre')</code>: duas consultas para uma lista com livros</h4>
   <p>O eager loading (carregamento adiantado) inverte a ordem das coisas: em vez de esperar o código pedir o gênero de cada livro, o Eloquent busca <strong>todos os gêneros de uma vez</strong>, logo depois de buscar os livros, e costura cada gênero no seu livro em memória. Rode a segunda metade do experimento:</p>
 
   <figure class="code code--term">
@@ -1895,12 +2095,12 @@ class BookService
 <span class="out">= Illuminate\Support\Collection {
     all: [
       "select * from `books`",
-      "select * from `genres` where `genres`.`id` in (?, ?, ?, ?)",
+      "select * from `genres` where `genres`.`id` in (1, 2, 3, 4)",
     ],
   }</span></code></pre>
   </figure>
 
-  <p>Duas consultas — e a segunda é a peça-chave. Os <code>?</code> são os <code>genre_id</code> distintos que apareceram na primeira consulta: o Eloquent os coleta, busca todos os gêneros correspondentes num único <code>where in</code> e distribui cada objeto para o livro certo. Doze livros ou doze mil, continuam sendo <strong>duas</strong> consultas.</p>
+  <p>Duas consultas — e a segunda é a peça-chave. Os números no <code>IN</code> são os <code>genre_id</code> distintos que apareceram na primeira consulta: o Eloquent os coleta, busca todos os gêneros correspondentes num único <code>where in</code> e distribui cada objeto para o livro certo. Doze livros ou doze mil, esta relação usa <strong>duas</strong> consultas; uma lista vazia só precisa da consulta dos livros. A grafia exata do SQL pode variar com o driver.</p>
 
   <h4>4. E o JSON passa a vir completo</h4>
   <p>Com o <code>with('genre')</code> de volta ao service, o mesmo <code>GET /api/books/1</code> devolve o gênero <strong>aninhado</strong>, e o cliente resolve tudo em uma requisição só:</p>
@@ -1946,8 +2146,40 @@ class BookService
 
   <div class="callout callout--warn">
     <p class="callout-label">Atenção</p>
-    <p>O N+1 é traiçoeiro porque só aparece em escala: em desenvolvimento, com 12 livros e o banco na mesma máquina, as 13 consultas se perdem no ruído. Em produção, com milhares de registros e o banco em outro servidor, cada consulta extra é uma ida e volta de rede — e a rota que respondia em 20 ms passa a levar segundos. Para não descobrir isso pelo cliente reclamando, peça ao Laravel que <em>proíba</em> lazy loading fora de produção: um <code>Model::preventLazyLoading(! app()-&gt;isProduction());</code> no método <code>boot()</code> do <code>AppServiceProvider</code> faz qualquer acesso a uma relação não carregada estourar exceção na hora, na sua máquina.</p>
+    <p>O N+1 é traiçoeiro porque só aparece em escala: em desenvolvimento, com 12 livros e o banco na mesma máquina, as 13 consultas se perdem no ruído. Em produção, com milhares de registros e o banco em outro servidor, cada consulta extra é uma ida e volta de rede. Depois de executar os experimentos acima, habilite a <a href="https://laravel.com/docs/12.x/eloquent-relationships#preventing-lazy-loading">proteção contra lazy loading do Laravel</a> fora de produção. Ela ajuda a detectar esses acessos nas listagens durante o desenvolvimento, lançando uma <code>LazyLoadingViolationException</code>.</p>
   </div>
+
+  <figure data-source="app/Providers/AppServiceProvider.php" class="code code--php">
+    <figcaption>app/Providers/AppServiceProvider.php</figcaption>
+    <pre><code>&lt;?php
+
+namespace App\Providers;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        Model::preventLazyLoading(! $this-&gt;app-&gt;isProduction());
+    }
+}
+</code></pre>
+  </figure>
+
+  <p>Abra uma nova sessão do tinker para carregar a alteração. Com a proteção ativa e os 12 livros do seeder, repetir o laço sobre <code>Book::all()</code> lança a exceção; o laço sobre <code>Book::with('genre')-&gt;get()</code> continua funcionando. Para comparar as contagens novamente, desative a proteção temporariamente nessa sessão com <code>Illuminate\Database\Eloquent\Model::preventLazyLoading(false)</code> <strong>antes de buscar os livros</strong> e reative-a ao terminar com <code>Illuminate\Database\Eloquent\Model::preventLazyLoading(true)</code>. Nos services, a solução é carregar explicitamente os relacionamentos usados pela resposta. Em produção, esta verificação fica desativada.</p>
 
   <p>No Passo 9 esse assunto volta com outro nome: quando as API Resources assumirem o controle da saída, o <code>whenLoaded('genre')</code> vai incluir o gênero no JSON <strong>apenas</strong> se ele tiver sido carregado — garantindo que a camada de apresentação nunca dispare uma consulta escondida por conta própria.</p>
 
@@ -2052,7 +2284,7 @@ class BookController extends Controller
 }</code></pre>
   </figure>
 
-  <p>Isto é uma <strong>refatoração</strong>: reorganizamos o código por dentro sem mudar o comportamento por fora (com um único efeito visível bem-vindo: o eager loading do gênero na listagem de livros). As rotas em <code>routes/api.php</code> não mudam nada.</p>
+  <p>Esta <strong>refatoração</strong> move o acesso ao banco para os services. Acrescentamos uma melhoria no contrato: o gênero vem aninhado nas respostas de listagem, consulta, criação e atualização de livros. As rotas em <code>routes/api.php</code> não mudam nada.</p>
 
   <div class="verify">
     <h4>Como verificar</h4>
@@ -2069,6 +2301,7 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
       <li><label><input type="checkbox" data-ck="p8-2"> <span><code>GET /api/books</code> agora inclui o objeto <code>genre</code> dentro de cada livro.</span></label></li>
       <li><label><input type="checkbox" data-ck="p8-3"> <span>Os controllers não contêm mais nenhuma chamada direta a <code>Genre::</code> ou <code>Book::</code> — tudo passa pelos services.</span></label></li>
       <li><label><input type="checkbox" data-ck="p8-4"> <span>No tinker, o experimento do query log mostrou <strong>13</strong> consultas sem o <code>with('genre')</code> e <strong>2</strong> com ele.</span></label></li>
+      <li><label><input type="checkbox" data-ck="p8-5"> <span>Depois de habilitar a proteção no <code>AppServiceProvider</code>, a listagem com eager loading continua funcionando e o laço que usa lazy loading lança <code>LazyLoadingViolationException</code> fora de produção.</span></label></li>
     </ul>
   </div>
 </section>
@@ -2078,7 +2311,7 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
 
   <h3>Conceito: nunca confie no que chega de fora</h3>
   <p>Hora de pagar a dívida do Passo 7. Hoje, um <code>POST /api/books</code> sem título quebra com erro de banco (status 500) — a pior experiência possível para quem consome a API. Toda entrada precisa ser <strong>validada</strong>: campos obrigatórios presentes, tipos corretos, valores dentro das regras.</p>
-  <p>A boa prática no Laravel é clara: <strong>nunca valide dados diretamente no Controller</strong>. Crie classes de validação dedicadas — os <strong>Form Requests</strong>. Cada uma declara suas regras no método <code>rules()</code>, e o Laravel valida <em>antes</em> de o controller sequer ser chamado. Se algo estiver errado, o cliente recebe automaticamente um <strong>422 Unprocessable Entity</strong> com a lista de erros em JSON.</p>
+  <p>Para manter estes controllers pequenos e compartilhar regras, vamos criar classes de validação dedicadas — os <strong>Form Requests</strong>. Cada uma declara suas regras no método <code>rules()</code>, e o Laravel valida <em>antes</em> de o controller sequer ser chamado. Se algo estiver errado, o cliente recebe automaticamente um <strong>422 Unprocessable Entity</strong> com a lista de erros em JSON.</p>
 
   <h3>Mão na massa: criando os Form Requests</h3>
 
@@ -2094,90 +2327,156 @@ php artisan make:request UpdateBookRequest</code></pre>
 
   <p>Os arquivos nascem em <code>app/Http/Requests/</code> (o Laravel criou a pasta agora, lembra do Passo 3?). Atenção a uma pegadinha clássica: o arquivo gerado vem com <code>authorize()</code> retornando <code>false</code> — e, enquanto for <code>false</code>, toda requisição morre num <strong>403 Forbidden</strong> antes mesmo de a validação rodar. Nos quatro arquivos, troque o retorno para <code>true</code>: esse método controla <em>quem pode</em> fazer a requisição, e como nossa API é pública nesta etapa, a resposta é "todo mundo":</p>
 
-  <figure class="code code--php">
+  <figure data-source="app/Http/Requests/StoreGenreRequest.php" class="code code--php">
     <figcaption>app/Http/Requests/StoreGenreRequest.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreGenreRequest extends FormRequest
 {
+    /**
+     * Determine if the user is authorized to make this request.
+     */
     public function authorize(): bool
     {
-<span class="diff-del">        return false;</span>
-<span class="diff-add">        return true;</span>
+        return true;
     }
 
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array&lt;string, ValidationRule|array&lt;mixed&gt;|string&gt;
+     */
     public function rules(): array
     {
         return [
-<span class="diff-add">            'name'        =&gt; ['required', 'string', 'max:255'],</span>
-<span class="diff-add">            'description' =&gt; ['nullable', 'string'],</span>
+            'name' =&gt; ['required', 'string', 'max:255'],
+            'description' =&gt; ['nullable', 'string', 'max:16000'],
         ];
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="app/Http/Requests/StoreBookRequest.php" class="code code--php">
     <figcaption>app/Http/Requests/StoreBookRequest.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBookRequest extends FormRequest
 {
+    /**
+     * Determine if the user is authorized to make this request.
+     */
     public function authorize(): bool
     {
-<span class="diff-del">        return false;</span>
-<span class="diff-add">        return true;</span>
+        return true;
     }
 
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array&lt;string, ValidationRule|array&lt;mixed&gt;|string&gt;
+     */
     public function rules(): array
     {
         return [
-<span class="diff-add">            'genre_id' =&gt; ['required', 'integer', 'exists:genres,id'],</span>
-<span class="diff-add">            'title'    =&gt; ['required', 'string', 'max:255'],</span>
-<span class="diff-add">            'author'   =&gt; ['required', 'string', 'max:255'],</span>
-<span class="diff-add">            'pages'    =&gt; ['nullable', 'integer', 'min:1'],</span>
-<span class="diff-add">            'status'   =&gt; ['sometimes', 'in:to_read,reading,finished'],</span>
-<span class="diff-add">            'rating'   =&gt; ['nullable', 'integer', 'min:1', 'max:5'],</span>
+            'genre_id' =&gt; ['required', 'integer', 'exists:genres,id'],
+            'title' =&gt; ['required', 'string', 'max:255'],
+            'author' =&gt; ['required', 'string', 'max:255'],
+            'pages' =&gt; ['nullable', 'integer', 'min:1', 'max:2147483647'],
+            'status' =&gt; ['sometimes', 'required', 'string', 'in:to_read,reading,finished'],
+            'rating' =&gt; ['nullable', 'integer', 'min:1', 'max:5'],
         ];
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <p>As regras se leem quase como frases: <code>required</code> (obrigatório), <code>nullable</code> (pode ser nulo), <code>exists:genres,id</code> (o valor precisa existir na coluna <code>id</code> da tabela <code>genres</code> — adeus livros de gêneros fantasmas), <code>in:...</code> (só aceita os valores da lista), <code>min:1</code> e <code>max:5</code> (a nota vai de 1 a 5, como pede o enunciado), e <code>sometimes</code> (valide apenas se o campo foi enviado).</p>
+  <p>As regras se leem quase como frases: <code>required</code> (obrigatório), <code>nullable</code> (pode ser nulo), <code>exists:genres,id</code> (o valor precisa existir na coluna <code>id</code> da tabela <code>genres</code> — adeus livros de gêneros fantasmas), <code>in:...</code> (só aceita os valores da lista), <code>min:1</code> e <code>max:5</code> (a nota vai de 1 a 5, como pede o enunciado), e <code>sometimes</code> (valide apenas se o campo foi enviado). A descrição de gênero aceita até <code>16000</code> caracteres, um limite que cabe na coluna TEXT do MySQL mesmo com caracteres de quatro bytes em UTF-8. Em <code>pages</code>, o máximo <code>2147483647</code> corresponde à coluna INT da migration: valores maiores devem retornar 422 antes de chegar ao MySQL. Em <code>status</code>, <code>sometimes</code> permite omissão, enquanto <code>required</code> rejeita um valor explicitamente nulo ou vazio.</p>
 
-  <p>Os requests de <strong>update</strong> têm a mesma estrutura; só as <code>rules()</code> mudam. Como numa atualização o cliente pode mandar apenas os campos que quer alterar, combinamos <code>sometimes</code> e <code>required</code> — "se o campo veio, não pode vir vazio". É a semântica de atualização parcial: exatamente o que o verbo <strong>PATCH</strong>, registrado junto com o PUT pelo <code>apiResource</code> (Passo 7), oficializa:</p>
+  <p>Os requests de <strong>update</strong> têm a mesma estrutura; as regras mudam para permitir campos omitidos. Abaixo estão os arquivos completos, com <code>authorize()</code> retornando <code>true</code>. Como numa atualização o cliente pode mandar apenas os campos que quer alterar, combinamos <code>sometimes</code> e <code>required</code> — "se o campo veio, não pode vir vazio". É a semântica de atualização parcial: exatamente o que o verbo <strong>PATCH</strong>, registrado junto com o PUT pelo <code>apiResource</code> (Passo 7), oficializa:</p>
 
-  <figure class="code code--php">
-    <figcaption>app/Http/Requests/UpdateGenreRequest.php (método rules)</figcaption>
-    <pre><code>public function rules(): array
+  <figure data-source="app/Http/Requests/UpdateGenreRequest.php" class="code code--php">
+    <figcaption>app/Http/Requests/UpdateGenreRequest.php</figcaption>
+    <pre><code>&lt;?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateGenreRequest extends FormRequest
 {
-    return [
-        'name'        =&gt; ['sometimes', 'required', 'string', 'max:255'],
-        'description' =&gt; ['nullable', 'string'],
-    ];
-}</code></pre>
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array&lt;string, ValidationRule|array&lt;mixed&gt;|string&gt;
+     */
+    public function rules(): array
+    {
+        return [
+            'name' =&gt; ['sometimes', 'required', 'string', 'max:255'],
+            'description' =&gt; ['sometimes', 'nullable', 'string', 'max:16000'],
+        ];
+    }
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
-    <figcaption>app/Http/Requests/UpdateBookRequest.php (método rules)</figcaption>
-    <pre><code>public function rules(): array
+  <figure data-source="app/Http/Requests/UpdateBookRequest.php" class="code code--php">
+    <figcaption>app/Http/Requests/UpdateBookRequest.php</figcaption>
+    <pre><code>&lt;?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateBookRequest extends FormRequest
 {
-    return [
-        'genre_id' =&gt; ['sometimes', 'required', 'integer', 'exists:genres,id'],
-        'title'    =&gt; ['sometimes', 'required', 'string', 'max:255'],
-        'author'   =&gt; ['sometimes', 'required', 'string', 'max:255'],
-        'pages'    =&gt; ['nullable', 'integer', 'min:1'],
-        'status'   =&gt; ['sometimes', 'in:to_read,reading,finished'],
-        'rating'   =&gt; ['nullable', 'integer', 'min:1', 'max:5'],
-    ];
-}</code></pre>
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array&lt;string, ValidationRule|array&lt;mixed&gt;|string&gt;
+     */
+    public function rules(): array
+    {
+        return [
+            'genre_id' =&gt; ['sometimes', 'required', 'integer', 'exists:genres,id'],
+            'title' =&gt; ['sometimes', 'required', 'string', 'max:255'],
+            'author' =&gt; ['sometimes', 'required', 'string', 'max:255'],
+            'pages' =&gt; ['sometimes', 'nullable', 'integer', 'min:1', 'max:2147483647'],
+            'status' =&gt; ['sometimes', 'required', 'string', 'in:to_read,reading,finished'],
+            'rating' =&gt; ['sometimes', 'nullable', 'integer', 'min:1', 'max:5'],
+        ];
+    }
+}
+</code></pre>
   </figure>
 
   <h3>Conceito: API Resources — a "View" da nossa API</h3>
@@ -2191,7 +2490,7 @@ class StoreBookRequest extends FormRequest
 php artisan make:resource BookResource</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="app/Http/Resources/GenreResource.php" class="code code--php">
     <figcaption>app/Http/Resources/GenreResource.php</figcaption>
     <pre><code>&lt;?php
 
@@ -2202,21 +2501,26 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class GenreResource extends JsonResource
 {
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array&lt;string, mixed&gt;
+     */
     public function toArray(Request $request): array
     {
-<span class="diff-del">        return parent::toArray($request);</span>
-<span class="diff-add">        return [</span>
-<span class="diff-add">            'id'          =&gt; $this-&gt;id,</span>
-<span class="diff-add">            'name'        =&gt; $this-&gt;name,</span>
-<span class="diff-add">            'description' =&gt; $this-&gt;description,</span>
-<span class="diff-add">            'created_at'  =&gt; $this-&gt;created_at,</span>
-<span class="diff-add">            'updated_at'  =&gt; $this-&gt;updated_at,</span>
-<span class="diff-add">        ];</span>
+        return [
+            'id' =&gt; $this-&gt;id,
+            'name' =&gt; $this-&gt;name,
+            'description' =&gt; $this-&gt;description,
+            'created_at' =&gt; $this-&gt;created_at,
+            'updated_at' =&gt; $this-&gt;updated_at,
+        ];
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
+  <figure data-source="app/Http/Resources/BookResource.php" class="code code--php">
     <figcaption>app/Http/Resources/BookResource.php</figcaption>
     <pre><code>&lt;?php
 
@@ -2227,137 +2531,146 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class BookResource extends JsonResource
 {
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array&lt;string, mixed&gt;
+     */
     public function toArray(Request $request): array
     {
-<span class="diff-del">        return parent::toArray($request);</span>
-<span class="diff-add">        return [</span>
-<span class="diff-add">            'id'         =&gt; $this-&gt;id,</span>
-<span class="diff-add">            'title'      =&gt; $this-&gt;title,</span>
-<span class="diff-add">            'author'     =&gt; $this-&gt;author,</span>
-<span class="diff-add">            'pages'      =&gt; $this-&gt;pages,</span>
-<span class="diff-add">            'status'     =&gt; $this-&gt;status,</span>
-<span class="diff-add">            'rating'     =&gt; $this-&gt;rating,</span>
-<span class="diff-add">            'genre'      =&gt; new GenreResource($this-&gt;whenLoaded('genre')),</span>
-<span class="diff-add">            'created_at' =&gt; $this-&gt;created_at,</span>
-<span class="diff-add">            'updated_at' =&gt; $this-&gt;updated_at,</span>
-<span class="diff-add">        ];</span>
+        return [
+            'id' =&gt; $this-&gt;id,
+            'title' =&gt; $this-&gt;title,
+            'author' =&gt; $this-&gt;author,
+            'pages' =&gt; $this-&gt;pages,
+            'status' =&gt; $this-&gt;status,
+            'rating' =&gt; $this-&gt;rating,
+            'genre' =&gt; new GenreResource($this-&gt;whenLoaded('genre')),
+            'created_at' =&gt; $this-&gt;created_at,
+            'updated_at' =&gt; $this-&gt;updated_at,
+        ];
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
   <div class="callout callout--concept">
     <p class="callout-label">Conceito</p>
-    <p><strong>Dois detalhes das Resources:</strong> primeiro, <code>whenLoaded('genre')</code> só inclui o gênero no JSON quando ele foi carregado com eager loading (o <code>with('genre')</code> do BookService) — sem disparar consultas escondidas. Segundo, as Resources envelopam tudo numa chave <code>"data"</code>: as respostas passam a ser <code>{"data": [...]}</code>. Isso é padrão e desejável — dá espaço para metadados (paginação, por exemplo) no futuro.</p>
+    <p><strong>Dois detalhes das Resources:</strong> primeiro, <code>whenLoaded('genre')</code> só inclui o gênero no JSON quando a relação já foi carregada (com <code>with('genre')</code> ou <code>load('genre')</code> no BookService) — sem disparar consultas escondidas. Segundo, as Resources envelopam tudo numa chave <code>"data"</code>: as listagens passam a ser <code>{"data": [...]}</code>, e um único registro usa <code>{"data": {...}}</code>. Isso é padrão e desejável — dá espaço para metadados (paginação, por exemplo) no futuro.</p>
   </div>
 
   <h3>Mão na massa: a versão final dos controllers</h3>
   <p>Agora conectamos as três pontas — Form Request na entrada, Service no meio, Resource na saída. Note a troca de <code>$request-&gt;all()</code> por <code>$request-&gt;validated()</code>: só os dados <strong>que passaram pela validação</strong> chegam ao service.</p>
 
-  <figure class="code code--php">
-    <figcaption>app/Http/Controllers/Api/GenreController.php (versão final)</figcaption>
+  <figure data-source="app/Http/Controllers/Api/GenreController.php" class="code code--php">
+    <figcaption>app/Http/Controllers/Api/GenreController.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-<span class="diff-add">use App\Http\Requests\StoreGenreRequest;</span>
-<span class="diff-add">use App\Http\Requests\UpdateGenreRequest;</span>
-<span class="diff-add">use App\Http\Resources\GenreResource;</span>
+use App\Http\Requests\StoreGenreRequest;
+use App\Http\Requests\UpdateGenreRequest;
+use App\Http\Resources\GenreResource;
 use App\Services\GenreService;
-<span class="diff-del">use Illuminate\Http\Request;</span>
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class GenreController extends Controller
 {
     public function __construct(
-        private GenreService $genreService
+        private readonly GenreService $genreService
     ) {}
 
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
-<span class="diff-add">        return GenreResource::collection($this-&gt;genreService-&gt;listAll());</span>
+        return GenreResource::collection($this-&gt;genreService-&gt;listAll());
     }
 
-<span class="diff-add">    public function store(StoreGenreRequest $request)</span>
+    public function store(StoreGenreRequest $request): GenreResource
     {
-<span class="diff-add">        $genre = $this-&gt;genreService-&gt;create($request-&gt;validated());</span>
-<span class="diff-add"></span>
-<span class="diff-add">        return new GenreResource($genre);</span>
+        $genre = $this-&gt;genreService-&gt;create($request-&gt;validated());
+
+        return new GenreResource($genre);
     }
 
-    public function show(int $id)
+    public function show(int $id): GenreResource
     {
-<span class="diff-add">        return new GenreResource($this-&gt;genreService-&gt;findById($id));</span>
+        return new GenreResource($this-&gt;genreService-&gt;findById($id));
     }
 
-<span class="diff-add">    public function update(UpdateGenreRequest $request, int $id)</span>
+    public function update(UpdateGenreRequest $request, int $id): GenreResource
     {
-<span class="diff-add">        $genre = $this-&gt;genreService-&gt;update($id, $request-&gt;validated());</span>
-<span class="diff-add"></span>
-<span class="diff-add">        return new GenreResource($genre);</span>
+        $genre = $this-&gt;genreService-&gt;update($id, $request-&gt;validated());
+
+        return new GenreResource($genre);
     }
 
-    public function destroy(int $id)
+    public function destroy(int $id): Response
     {
         $this-&gt;genreService-&gt;delete($id);
 
         return response()-&gt;noContent();
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <figure class="code code--php">
-    <figcaption>app/Http/Controllers/Api/BookController.php (versão final)</figcaption>
+  <figure data-source="app/Http/Controllers/Api/BookController.php" class="code code--php">
+    <figcaption>app/Http/Controllers/Api/BookController.php</figcaption>
     <pre><code>&lt;?php
 
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-<span class="diff-add">use App\Http\Requests\StoreBookRequest;</span>
-<span class="diff-add">use App\Http\Requests\UpdateBookRequest;</span>
-<span class="diff-add">use App\Http\Resources\BookResource;</span>
+use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
+use App\Http\Resources\BookResource;
 use App\Services\BookService;
-<span class="diff-del">use Illuminate\Http\Request;</span>
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class BookController extends Controller
 {
     public function __construct(
-        private BookService $bookService
+        private readonly BookService $bookService
     ) {}
 
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
-<span class="diff-add">        return BookResource::collection($this-&gt;bookService-&gt;listAll());</span>
+        return BookResource::collection($this-&gt;bookService-&gt;listAll());
     }
 
-<span class="diff-add">    public function store(StoreBookRequest $request)</span>
+    public function store(StoreBookRequest $request): BookResource
     {
-<span class="diff-add">        $book = $this-&gt;bookService-&gt;create($request-&gt;validated());</span>
-<span class="diff-add"></span>
-<span class="diff-add">        return new BookResource($book);</span>
+        $book = $this-&gt;bookService-&gt;create($request-&gt;validated());
+
+        return new BookResource($book);
     }
 
-    public function show(int $id)
+    public function show(int $id): BookResource
     {
-<span class="diff-add">        return new BookResource($this-&gt;bookService-&gt;findById($id));</span>
+        return new BookResource($this-&gt;bookService-&gt;findById($id));
     }
 
-<span class="diff-add">    public function update(UpdateBookRequest $request, int $id)</span>
+    public function update(UpdateBookRequest $request, int $id): BookResource
     {
-<span class="diff-add">        $book = $this-&gt;bookService-&gt;update($id, $request-&gt;validated());</span>
-<span class="diff-add"></span>
-<span class="diff-add">        return new BookResource($book);</span>
+        $book = $this-&gt;bookService-&gt;update($id, $request-&gt;validated());
+
+        return new BookResource($book);
     }
 
-    public function destroy(int $id)
+    public function destroy(int $id): Response
     {
         $this-&gt;bookService-&gt;delete($id);
 
         return response()-&gt;noContent();
     }
-}</code></pre>
+}
+</code></pre>
   </figure>
 
-  <p>Como o Form Request substitui o <code>Request</code> genérico na assinatura do método, a validação acontece automaticamente — não há uma linha de <code>if</code> de validação no controller. Nos métodos <code>store</code>, os services devolvem diretamente o model produzido por <code>create()</code>. Essa instância vem com <code>wasRecentlyCreated</code> igual a <code>true</code>; ao montar a resposta, a Resource usa essa informação para retornar automaticamente <strong>201 Created</strong>. Por isso, basta devolver <code>new GenreResource($genre)</code> ou <code>new BookResource($book)</code>.</p>
+  <p>Os tipos de retorno deixam explícito o contrato de cada método, e <code>readonly</code> impede substituir o service injetado. Como o Form Request substitui o <code>Request</code> genérico na assinatura do método, a validação acontece automaticamente — não há uma linha de <code>if</code> de validação no controller. Nos métodos <code>store</code>, os services devolvem o model produzido por <code>create()</code>; no livro, <code>load('genre')</code> carrega a relação na mesma instância. Essa instância vem com <code>wasRecentlyCreated</code> igual a <code>true</code>; ao montar a resposta, a Resource usa essa informação para retornar automaticamente <strong>201 Created</strong>. Por isso, basta devolver <code>new GenreResource($genre)</code> ou <code>new BookResource($book)</code>.</p>
 
   <div class="verify">
     <h4>Como verificar</h4>
@@ -2398,13 +2711,13 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
         <tr><td><strong>PSR-4</strong></td><td>Autoloading: define como as classes se organizam em pastas e namespaces para carregamento automático.</td></tr>
         <tr><td><strong>PSR-7</strong></td><td>Interfaces para mensagens HTTP (Request e Response). O Laravel usa internamente o Symfony HttpFoundation, com interoperabilidade PSR-7 via bridge.</td></tr>
         <tr><td><strong>PSR-11</strong></td><td>Interface para container de injeção de dependência. O Service Container que injetou nossos services no Passo 8 implementa essa PSR.</td></tr>
-        <tr><td><strong>PSR-12</strong></td><td>Estilo de código estendido: indentação com 4 espaços, limite de 120 caracteres por linha, chaves na mesma linha. Sucedida pela <strong>PER Coding Style</strong>, que a evolui.</td></tr>
+        <tr><td><strong>PSR-12</strong></td><td>Estilo de código estendido: indentação com 4 espaços e limite recomendado de 120 caracteres por linha. Em geral, classes e métodos têm chaves de abertura na linha seguinte; estruturas de controle e closures usam a mesma linha. Sucedida pela <strong>PER Coding Style</strong>, que a evolui.</td></tr>
       </tbody>
     </table>
   </div>
 
   <h3>Conceito: PSR-4 em ação no BookShelf</h3>
-  <p>O PSR-4 é o motivo de nunca termos escrito um <code>require</code> sequer. A regra: o namespace de uma classe espelha o caminho da pasta, a partir de um prefixo registrado no <code>composer.json</code>:</p>
+  <p>O PSR-4 é o motivo de não precisarmos escrever um <code>require</code> para cada classe. A regra: o namespace de uma classe espelha o caminho da pasta, a partir de um prefixo registrado no <code>composer.json</code>:</p>
 
   <figure class="code code--file">
     <figcaption>composer.json (trecho)</figcaption>
@@ -2445,7 +2758,7 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
   </div>
 
   <h3>Mão na massa: verificando o estilo com o Laravel Pint</h3>
-  <p>Ninguém confere 120 caracteres por linha no olho. O <strong>Laravel Pint</strong> — formatador oficial, baseado no PHP-CS-Fixer — já vem instalado como dependência de desenvolvimento e aplica o estilo do Laravel (alinhado ao PSR-12) automaticamente:</p>
+  <p>Não precisamos formatar cada arquivo à mão. O <strong>Laravel Pint</strong> — formatador oficial, baseado no PHP-CS-Fixer — já vem instalado como dependência de desenvolvimento e aplica o preset <code>laravel</code> automaticamente. Esse preset tem suas próprias escolhas e não equivale a uma auditoria completa de PSR-12. A referência do padrão é a <a href="https://www.php-fig.org/psr/psr-12/">PSR-12 do PHP-FIG</a>:</p>
 
   <figure class="code code--term">
     <figcaption>Terminal</figcaption>
@@ -2455,11 +2768,6 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
 # fix everything it finds
 ./vendor/bin/pint</code></pre>
   </figure>
-
-  <div class="callout callout--concept">
-    <p class="callout-label">Conceito</p>
-    <p>Outras ferramentas de qualidade que você vai encontrar por aí: <strong>PHPStan/Larastan</strong> (análise estática — acha erros sem executar o código) e <strong>Pest/PHPUnit</strong> (testes automatizados). Ficam como próximos estudos.</p>
-  </div>
 
   <div class="verify">
     <h4>Como verificar</h4>
@@ -2490,7 +2798,7 @@ curl http://localhost:8000/api/books -H 'Accept: application/json'</code></pre>
 php artisan serve</code></pre>
   </figure>
 
-  <p>Abra um segundo terminal para os testes.</p>
+  <p>No Modo B, rode apenas <code>docker compose exec php php artisan migrate:fresh --seed</code>: o serviço PHP já está rodando. O comando <code>migrate:fresh</code> apaga todas as tabelas; use-o somente na base local de exercícios. Abra um segundo terminal para os testes. Os IDs 5, 13 e 14 abaixo pressupõem essa base recém-recriada; se repetir um POST, use o ID retornado na resposta.</p>
 
   <h3>Mão na massa: endpoints de genres</h3>
 
@@ -2520,8 +2828,8 @@ curl -X PUT http://localhost:8000/api/genres/5 \
     <pre><code># 5. GET /api/books — list all (expect 12 books, each with nested genre)
 curl http://localhost:8000/api/books -H 'Accept: application/json'
 
-# 6. POST /api/books — add a book to the Horror genre (expect 201, id 13;
-#    the response shows "status": null — see the callout below)
+# 6. POST /api/books — add a Horror book (expect 201, id 13,
+#    "status":"to_read" and a nested genre)
 curl -i -X POST http://localhost:8000/api/books \
   -H 'Accept: application/json' -H 'Content-Type: application/json' \
   -d '{"genre_id":5,"title":"Dracula","author":"Bram Stoker","pages":418}'
@@ -2538,7 +2846,7 @@ curl -X PUT http://localhost:8000/api/books/13 \
 
   <div class="callout callout--concept">
     <p class="callout-label">Conceito</p>
-    <p><strong>Por que o 201 do teste 6 veio com <code>"status": null</code>?</strong> Porque o default <code>to_read</code> vive no banco: o <code>Book::create()</code> só conhece os campos que recebeu, e o objeto em memória — que vira o JSON da resposta — nunca fica sabendo do valor que o MySQL aplicou na hora do INSERT. Já o GET do teste 7 consulta o banco de novo, e por isso enxerga <code>"to_read"</code>. Se quiser o valor correto já na resposta de criação, há duas saídas: um <code>$book-&gt;refresh()</code> no <code>BookService::create()</code> (recarrega o registro do banco) ou declarar o default também no model, com <code>protected $attributes = ['status' =&gt; 'to_read'];</code>.</p>
+    <p><strong>POST e GET agora têm o mesmo contrato.</strong> O default <code>to_read</code> existe na migration e no model, e o service carrega <code>genre</code> depois de criar ou atualizar o livro. Assim, a criação já devolve o status correto e o gênero aninhado. O <code>load()</code> mantém a mesma instância recém-criada, preservando o <code>201</code> automático da Resource.</p>
   </div>
 
   <h3>Mão na massa: exclusões e o efeito cascata</h3>
@@ -2612,12 +2920,12 @@ curl -i -X POST http://localhost:8000/api/books \
       <thead><tr><th>Requisito do enunciado</th><th>Onde foi atendido</th></tr></thead>
       <tbody>
         <tr><td>Rotas em <code>routes/api.php</code> com <code>Route::apiResource</code></td><td>Passo 7</td></tr>
-        <tr><td>PSR-4 (autoloading) e PSR-12 (estilo de código)</td><td>Passo 10 — e em todo o código escrito no caminho</td></tr>
+        <tr><td>PSR-4 (autoloading) e estilo Laravel aplicado pelo Pint</td><td>Passo 10 — e em todo o código escrito no caminho</td></tr>
         <tr><td><code>GenreController</code> e <code>BookController</code> resource, com os 5 métodos, usando Models (nunca SQL direto)</td><td>Passos 7–9</td></tr>
         <tr><td>Migrations de <code>genres</code> e <code>books</code> com FK e exclusão em cascata (<code>cascadeOnDelete()</code>)</td><td>Passo 5 (cascata comprovada no Passo 11)</td></tr>
-        <tr><td>Seeders com 4 gêneros e 12 livros; <code>php artisan db:seed</code> sem erros</td><td>Passo 5</td></tr>
+        <tr><td>Seeders com 4 gêneros e 12 livros, seguros para repetir; <code>php artisan db:seed</code> sem erros</td><td>Passos 5–6</td></tr>
         <tr><td>Models <code>Genre</code> e <code>Book</code> com <code>$fillable</code>, <code>hasMany</code>/<code>belongsTo</code> e Eloquent nos CRUDs</td><td>Passo 6</td></tr>
-        <tr><td>Sem middleware nem autenticação — todas as rotas públicas</td><td>Respeitado do início ao fim</td></tr>
+        <tr><td>Sem autenticação nas rotas da API; middlewares padrão do framework ativos</td><td>Respeitado do início ao fim</td></tr>
       </tbody>
     </table>
   </div>
@@ -2627,12 +2935,17 @@ curl -i -X POST http://localhost:8000/api/books \
   <figure class="code code--file" data-nocopy>
     <figcaption>Estrutura final — bookshelf-api/</figcaption>
     <pre><code>bookshelf-api/
+├── Dockerfile
+├── Dockerfile.dev
+├── .dockerignore
+├── .env.example
+├── compose.yaml
+├── composer.json
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/
-│   │   │   └── Api/
-│   │   │       ├── BookController.php
-│   │   │       └── GenreController.php
+│   │   ├── Controllers/Api/
+│   │   │   ├── BookController.php
+│   │   │   └── GenreController.php
 │   │   ├── Requests/
 │   │   │   ├── StoreBookRequest.php
 │   │   │   ├── StoreGenreRequest.php
@@ -2644,9 +2957,13 @@ curl -i -X POST http://localhost:8000/api/books \
 │   ├── Models/
 │   │   ├── Book.php
 │   │   └── Genre.php
+│   ├── Providers/
+│   │   └── AppServiceProvider.php
 │   └── Services/
 │       ├── BookService.php
 │       └── GenreService.php
+├── bootstrap/
+│   └── app.php
 ├── database/
 │   ├── migrations/
 │   │   ├── xxxx_create_genres_table.php
@@ -2656,7 +2973,8 @@ curl -i -X POST http://localhost:8000/api/books \
 │       ├── DatabaseSeeder.php
 │       └── GenreSeeder.php
 └── routes/
-    └── api.php</code></pre>
+    ├── api.php
+    └── web.php</code></pre>
   </figure>
 
   <h3>Para onde ir agora</h3>
@@ -2664,12 +2982,11 @@ curl -i -X POST http://localhost:8000/api/books \
   <ul>
     <li><strong>Filtros:</strong> aceitar <code>GET /api/books?status=reading</code> — um <code>where()</code> condicional no <code>BookService</code>;</li>
     <li><strong>Paginação:</strong> trocar <code>get()</code> por <code>paginate(10)</code> no service e observar os metadados que a Resource adiciona ao JSON;</li>
-    <li><strong>Factories e testes:</strong> gerar dados falsos com <code>php artisan make:factory</code> e escrever os primeiros testes automatizados com Pest — o trait <code>HasFactory</code> dos models (Passo 6) já está lá esperando por isso.</li>
   </ul>
 
   <div class="callout callout--concept">
     <p class="callout-label">Próximo módulo</p>
-    <p>Sua API funciona — mas está aberta ao mundo: qualquer pessoa pode apagar sua estante inteira com um <code>curl</code>. O <strong>próximo módulo do curso</strong> resolve exatamente isso: <strong>middlewares</strong> (as camadas que interceptam requisições, do ciclo de vida do Passo 3) e <strong>autenticação por tokens com o Laravel Sanctum</strong>, transformando o BookShelf em uma API protegida, com usuários, rotas privadas e tokens que expiram. Ele continua exatamente de onde este parou: <a href="html-sanctum-auth-tutorial.html">BookShelf API protegida — autenticação com Laravel Sanctum</a>. Até lá!</p>
+    <p>Sua API funciona — mas está aberta ao mundo: qualquer pessoa pode apagar sua estante inteira com um <code>curl</code>. O <strong>próximo módulo do curso</strong> resolve exatamente isso: <strong>middlewares</strong> (as camadas que interceptam requisições, do ciclo de vida do Passo 3) e <strong>autenticação por tokens com o Laravel Sanctum</strong>, transformando o BookShelf em uma API protegida, com usuários, rotas privadas e tokens que expiram. Para estudar essa próxima etapa, consulte a <a href="https://laravel.com/docs/12.x/sanctum">documentação do Laravel Sanctum</a>.</p>
   </div>
 
   <div class="verify">
@@ -2684,7 +3001,7 @@ curl -i -X POST http://localhost:8000/api/books \
 
 <footer class="end">
   <p>BookShelf API — material didático do Módulo 4 do Curso de Programação. Construído sobre Laravel 12, PHP 8.4 e MySQL.</p>
-  <p>Referências: <a href="https://laravel.com/docs">laravel.com/docs</a> · <a href="https://docs.docker.com">docs.docker.com</a> · <a href="https://www.php-fig.org">php-fig.org</a></p>
+  <p>Referências: <a href="https://laravel.com/docs/12.x">Laravel 12</a> · <a href="https://docs.docker.com">docs.docker.com</a> · <a href="https://www.php-fig.org">php-fig.org</a></p>
 </footer>
 
 </main>
@@ -2749,8 +3066,12 @@ curl -i -X POST http://localhost:8000/api/books \
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting && map[entry.target.id]) {
-          Array.prototype.forEach.call(links, function (a) { a.classList.remove('active'); });
+          Array.prototype.forEach.call(links, function (a) {
+            a.classList.remove('active');
+            a.removeAttribute('aria-current');
+          });
           map[entry.target.id].classList.add('active');
+          map[entry.target.id].setAttribute('aria-current', 'location');
         }
       });
     }, { rootMargin: '-15% 0px -75% 0px' });
@@ -2761,24 +3082,34 @@ curl -i -X POST http://localhost:8000/api/books \
   var copyIcon = '<svg class="code-copy-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>';
   var checkIcon = '<svg class="code-copy-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 
-  function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
+  function fallbackCopyText(text) {
     return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      var focused = document.activeElement;
       try {
-        var ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.left = '-9999px';
         document.body.appendChild(ta);
         ta.select();
-        var ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        ok ? resolve() : reject();
-      } catch (e) { reject(e); }
+        document.execCommand('copy') ? resolve() : reject(new Error('Copy failed'));
+      } catch (e) {
+        reject(e);
+      } finally {
+        ta.remove();
+        if (focused && focused.focus) { focused.focus({ preventScroll: true }); }
+      }
     });
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return fallbackCopyText(text);
+      });
+    }
+    return fallbackCopyText(text);
   }
 
   // Everything the terminal prints back — prompts, results, responses — is
@@ -2814,7 +3145,8 @@ curl -i -X POST http://localhost:8000/api/books \
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'code-copy';
-    btn.setAttribute('aria-label', 'Copiar código');
+    btn.setAttribute('aria-label', 'Copiar código de ' + caption.textContent.trim());
+    btn.setAttribute('aria-live', 'polite');
     btn.innerHTML = copyIcon + checkIcon + '<span class="code-copy-label">Copiar</span>';
     caption.appendChild(btn);
 
@@ -2830,6 +3162,7 @@ curl -i -X POST http://localhost:8000/api/books \
           label.textContent = 'Copiar';
         }, 2000);
       }).catch(function () {
+        btn.classList.remove('is-copied');
         label.textContent = 'Erro';
         clearTimeout(resetTimer);
         resetTimer = setTimeout(function () { label.textContent = 'Copiar'; }, 2000);

@@ -9,12 +9,12 @@ class BookService
 {
     public function listAll(): Collection
     {
-        return Book::with('genre')->get();
+        return Book::with('genre')->orderBy('id')->get();
     }
 
     public function create(array $data): Book
     {
-        return Book::create($data);
+        return Book::create($data)->load('genre');
     }
 
     public function findById(int $id): Book
@@ -27,7 +27,7 @@ class BookService
         $book = Book::findOrFail($id);
         $book->update($data);
 
-        return $book;
+        return $book->load('genre');
     }
 
     public function delete(int $id): void

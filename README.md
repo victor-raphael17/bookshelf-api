@@ -1,59 +1,82 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Bookshelf API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST pública de livros e gêneros, construída com Laravel 12, PHP 8.4 e MySQL 8.4. O [tutorial completo em português](laravel.html) explica a implementação em 12 passos. Abra esse arquivo no navegador; ele funciona sem servidor.
 
-## About Laravel
+## Executar com PHP local
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Requisitos: PHP 8.4, Composer 2 e Docker com Compose v2. Instale as extensões `pdo_mysql`, `pdo_sqlite`, `mbstring`, `xml`, `curl`, `zip` e `bcmath`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Na raiz do repositório:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+composer install
+cp .env.example .env
+php artisan key:generate
+docker compose up -d --wait mysql
+php artisan migrate --seed
+composer dev
+```
 
-## Learning Laravel
+O `.env.example` já contém as credenciais do MySQL local. Ao editar configurações, execute `php artisan config:clear`. A API responde em `http://localhost:8000`; `/` retorna `{"message":"Bookshelf API"}` e `/up` verifica a saúde da aplicação.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Executar tudo no Docker
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```sh
+cp .env.example .env
+docker compose build php
+docker compose run --rm --no-deps php composer install
+docker compose run --rm --no-deps php php artisan key:generate
+docker compose up -d --wait
+docker compose exec php php artisan migrate --seed
+```
 
-## Laravel Sponsors
+O compose define `DB_HOST=mysql` dentro do container e espera o MySQL ficar saudável. O volume `.:/app` permite editar o código localmente; por isso, as dependências precisam existir no diretório montado antes de iniciar o servidor. As portas 8000 e 3306 ficam acessíveis apenas pelo localhost.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Use `docker compose exec php` antes de comandos PHP, Composer ou Pint. Execute `curl` na sua máquina. O serviço PHP já inicia o servidor; execute um único modo por vez para evitar disputa pela porta 8000. Para parar os containers sem apagar o banco, use `docker compose down`.
 
-### Premium Partners
+## Contrato da API
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+| Método | Rota | Resultado |
+| --- | --- | --- |
+| GET | `/api/genres`, `/api/books` | Lista em `data`, ordenada por ID; 200 |
+| POST | `/api/genres`, `/api/books` | Registro criado em `data`; 201 |
+| GET | `/api/genres/{genre}`, `/api/books/{book}` | Registro em `data`; 200 |
+| PUT / PATCH | `/api/genres/{genre}`, `/api/books/{book}` | Atualização parcial em `data`; 200 |
+| DELETE | `/api/genres/{genre}`, `/api/books/{book}` | Corpo vazio; 204 |
 
-## Contributing
+Gêneros exigem `name`; `description` pode ser nula e aceita até 16000 caracteres. Livros exigem `genre_id` existente, `title` e `author`. `pages` aceita inteiro de 1 a 2147483647 ou nulo; `rating`, inteiro de 1 a 5 ou nulo. `status` aceita `to_read`, `reading` e `finished`, com padrão `to_read` quando omitido. Em atualizações, campos omitidos são preservados e campos opcionais podem ser explicitamente anulados.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Todos os livros retornam o gênero aninhado, inclusive após criação ou troca de gênero. IDs aceitam de 1 a 18 dígitos; registros ausentes ou IDs fora desse formato retornam 404. Dados inválidos retornam 422 com `errors`. Erros da API usam JSON mesmo sem o header `Accept`. Excluir um gênero também exclui seus livros em cascata.
 
-## Code of Conduct
+```sh
+curl -i -X POST http://localhost:8000/api/books \
+  -H 'Accept: application/json' -H 'Content-Type: application/json' \
+  -d '{"genre_id":1,"title":"Dracula","author":"Bram Stoker"}'
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Os seeders criam 4 gêneros e 12 livros. `php artisan db:seed` pode ser repetido sem duplicar os exemplos e restaura seus campos. Para reconstruir a base de exercícios, use `php artisan migrate:fresh --seed`: esse comando apaga todas as tabelas do banco configurado.
 
-## Security Vulnerabilities
+## Verificar o projeto
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```sh
+composer check
+```
 
-## License
+Esse comando compara os 26 exemplos finais completos da aplicação no tutorial com seus arquivos, verifica o estilo com Pint e executa os testes Pest. Os testes automatizados e as ferramentas de manutenção ficam apenas no repositório; o tutorial ensina a verificar a API manualmente com `curl`. Os testes usam SQLite em memória e uma chave exclusiva para testes, sem precisar de `.env` local ou MySQL. A conexão MySQL do desenvolvimento é independente dessa configuração.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```sh
+composer test            # testes da API, incluindo validação e cascata
+composer tutorial:check  # comparação exata dos exemplos finais
+composer tutorial:sync   # atualiza os exemplos a partir dos arquivos
+./vendor/bin/pint        # aplica o estilo Laravel
+```
+
+Após alterar código, execute Pint, atualize as explicações e resultados esperados no tutorial, rode `composer tutorial:sync` e depois `composer check`. As versões intermediárias do tutorial mostram a evolução didática; os blocos finais identificados por `data-source` reproduzem os arquivos exatamente.
+
+## Imagem para publicação
+
+```sh
+docker build -t bookshelf-api .
+```
+
+O `Dockerfile` usa Apache na porta 80 do container, publica apenas `public/`, habilita OPcache e instala dependências sem os pacotes de desenvolvimento. Ele define `APP_ENV=production`, `APP_DEBUG=false` e logs em stderr. Forneça `APP_KEY` e as credenciais do banco no ambiente de execução; execute `php artisan migrate --force` e configure HTTPS na infraestrutura. O compose é destinado ao desenvolvimento. Nesta etapa didática, os endpoints permanecem públicos; a autenticação é uma extensão apresentada ao final do tutorial.

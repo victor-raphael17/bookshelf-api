@@ -5,54 +5,42 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreGenreRequest;
 use App\Http\Requests\UpdateGenreRequest;
+use App\Http\Resources\GenreResource;
 use App\Services\GenreService;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class GenreController extends Controller
 {
     public function __construct(
-        private GenreService $genreService
+        private readonly GenreService $genreService
     ) {}
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         return GenreResource::collection($this->genreService->listAll());
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreGenreRequest $request)
+    public function store(StoreGenreRequest $request): GenreResource
     {
         $genre = $this->genreService->create($request->validated());
 
         return new GenreResource($genre);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(int $id): GenreResource
     {
         return new GenreResource($this->genreService->findById($id));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateGenreRequest $request, string $id)
+    public function update(UpdateGenreRequest $request, int $id): GenreResource
     {
         $genre = $this->genreService->update($id, $request->validated());
 
         return new GenreResource($genre);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(int $id): Response
     {
         $this->genreService->delete($id);
 

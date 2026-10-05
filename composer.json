@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Bookshelf REST API and a synchronized Laravel 12 tutorial.",
     "keywords": [
         "laravel",
         "framework"
@@ -50,7 +50,14 @@
         ],
         "test": [
             "@php artisan config:clear --ansi",
-            "@php artisan test"
+            "@php artisan test --fail-on-warning"
+        ],
+        "tutorial:check": "@php scripts/tutorial.php --check",
+        "tutorial:sync": "@php scripts/tutorial.php --write",
+        "check": [
+            "@tutorial:check",
+            "@php vendor/bin/pint --test",
+            "@test"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

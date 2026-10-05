@@ -24,7 +24,7 @@ class UpdateGenreRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:16000'],
         ];
     }
 }

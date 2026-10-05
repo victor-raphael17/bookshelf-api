@@ -9,7 +9,7 @@ class GenreService
 {
     public function listAll(): Collection
     {
-        return Genre::all();
+        return Genre::orderBy('id')->get();
     }
 
     public function create(array $data): Genre
